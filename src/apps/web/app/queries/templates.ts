@@ -90,7 +90,7 @@ export function useCreateTemplateMutation() {
   const api = useApi()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (body: CreateTemplateBody) => api<TemplateDto>(`/templates`, { method: "POST", body }),
+    mutationFn: (body: CreateTemplateBody) => api<TemplateDto>("/templates", { method: "POST", body }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: templateKeys.lists() }),
   })
 }

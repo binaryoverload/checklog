@@ -36,7 +36,7 @@ export async function migrateDB() {
       `SELECT pg_advisory_lock(${ADVISORY_LOCK_ID})`,
     )
 
-    await connection.query(`CREATE SCHEMA IF NOT EXISTS drizzle`)
+    await connection.query("CREATE SCHEMA IF NOT EXISTS drizzle")
     await connection.query(`
       CREATE TABLE IF NOT EXISTS drizzle.__drizzle_migrations (
         id serial PRIMARY KEY,

@@ -111,4 +111,10 @@ export default defineConfig(
       }],
     },
   },
+  {
+    name: "checklog/quotes",
+    rules: {
+      "@stylistic/quotes": ["error", "double", { allowTemplateLiterals: "never", avoidEscape: true }],
+    },
+  },
 )

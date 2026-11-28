@@ -41,7 +41,7 @@ export function useStartRunMutation() {
   const api = useApi()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (body: CreateRunBody) => api<RunWithDetailsDto>(`/runs`, { method: "POST", body }),
+    mutationFn: (body: CreateRunBody) => api<RunWithDetailsDto>("/runs", { method: "POST", body }),
     onSuccess: (run) => {
       queryClient.setQueryData(runKeys.detail(run.id), run)
       return queryClient.invalidateQueries({ queryKey: runKeys.lists() })
