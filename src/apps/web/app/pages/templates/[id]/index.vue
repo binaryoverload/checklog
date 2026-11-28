@@ -14,7 +14,7 @@ const id = route.params.id as string
 const templateQuery = useTemplateQuery(() => id)
 const template = computed(() => templateQuery.data?.value)
 
-const { archiveTemplate, archiveMutation, restoreTemplate, restoreMutation } = useTemplateActions(template)
+const { archiveTemplate, archiveMutation, restoreTemplate, restoreMutation, startRun, startRunMutation } = useTemplateActions(template)
 
 const archived = computed(() => template.value?.status === "archived")
 
@@ -37,6 +37,8 @@ const links = computed(() => compact<ButtonProps | undefined>([
         color: "primary",
         icon: "i-lucide-circle-play",
         variant: "soft",
+        loading: startRunMutation.isPending.value,
+        onClick: () => startRun(),
       }
     : undefined,
   canEdit.value && !archived.value

@@ -15,7 +15,7 @@ const { data: templateVersion, isLoading: versionLoading } = useTemplateVersionQ
 
 const emit = defineEmits<{ close: [] }>()
 
-const { archiveTemplate, archiveMutation, restoreTemplate, restoreMutation } = useTemplateActions(template)
+const { archiveTemplate, archiveMutation, restoreTemplate, restoreMutation, startRun, startRunMutation } = useTemplateActions(template)
 
 const archived = computed(() => template.value.status === "archived")
 
@@ -46,6 +46,8 @@ const canRun = computed(() => templateAccessIncludes(template.value.accessLevel,
           label="Start run"
           color="primary"
           icon="i-lucide-circle-play"
+          :loading="startRunMutation.isPending.value"
+          @click="() => startRun(() => emit('close'))"
         />
         <UButton
           v-if="canEdit && !archived"

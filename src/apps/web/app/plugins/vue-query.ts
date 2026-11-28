@@ -13,7 +13,19 @@ export default defineNuxtPlugin((nuxt) => {
     mutationCache: new MutationCache({
       onError: (error, _variables, _context, mutation) => {
         if (mutation.meta?.handlesErrors) return
-        toast.add({ title: error.message, color: "error", icon: "i-lucide-circle-alert" })
+
+        const issues = error instanceof ApiError && error.code === "precondition_failed"
+          ? error.details.map(detail => detail.message)
+          : []
+
+        toast.add({
+          title: error.message,
+          description: issues.length > 0 ? issues.join("\n") : undefined,
+          color: "error",
+          icon: "i-lucide-circle-alert",
+          // Keeps one issue per line
+          ui: { description: "whitespace-pre-line" },
+        })
       },
     }),
     defaultOptions: {
