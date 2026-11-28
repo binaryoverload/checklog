@@ -11,12 +11,12 @@ export async function assertAssigneeValid(tx: Database, assignee: Assignee | nul
 
   if (assignee.type === "member") {
     const [member] = await tx.select({ id: members.id }).from(members).where(and(eq(members.id, assignee.memberId), eq(members.organizationId, organizationId)))
-    if (!member) throw new HttpError("validation_failed", "Invalid assignee: member not found", [{ location: "body", path: ["assignee", "memberId"], message: "Member not found" }])
+    if (!member) throw new HttpError("validation_failed", "Choose an assignee from this organization", [{ location: "body", path: ["assignee", "memberId"], message: "This member isn't in the organization" }])
   } else if (assignee.type === "team") {
     const [team] = await tx.select({ id: teams.id }).from(teams).where(and(eq(teams.id, assignee.teamId), eq(teams.organizationId, organizationId)))
-    if (!team) throw new HttpError("validation_failed", "Invalid assignee: team not found", [{ location: "body", path: ["assignee", "teamId"], message: "Team not found" }])
+    if (!team) throw new HttpError("validation_failed", "Choose an assignee from this organization", [{ location: "body", path: ["assignee", "teamId"], message: "This group isn't in the organization" }])
   } else if (assignee.type === "role") {
     if (!Object.hasOwn(orgRoles, assignee.role))
-      throw new HttpError("validation_failed", "Invalid assignee: role not found", [{ location: "body", path: ["assignee", "role"], message: "Role not found" }])
+      throw new HttpError("validation_failed", "Choose an assignee from this organization", [{ location: "body", path: ["assignee", "role"], message: "This role doesn't exist" }])
   }
 }

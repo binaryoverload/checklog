@@ -59,7 +59,7 @@ templateDraftsRouter.delete("/:templateId/draft", route({ params: typeIdParamsSc
   await db.transaction(async (tx) => {
     const draft = await requireDraft(tx, { member, organization }, params.templateId)
 
-    if (draft.version === 1) throw new HttpError("conflict", "Cannot delete the first version of a template")
+    if (draft.version === 1) throw new HttpError("conflict", "A template's first draft can't be discarded")
 
     await tx.delete(templateVersions).where(eq(templateVersions.id, draft.id))
   })
@@ -80,7 +80,7 @@ templateDraftsRouter.post("/:templateId/draft/publish", route({ params: typeIdPa
 
     if (publishIssues.length > 0) throw new HttpError(
       "precondition_failed",
-      "Cannot publish template due to precondition issues",
+      "This draft can't be published yet",
       publishIssues,
     )
 
@@ -156,11 +156,11 @@ templateDraftsRouter.put("/:templateId/draft/steps/order", route({
     const { onlyInArr1, onlyInArr2 } = diffArrays(body.stepIds, steps.map(step => step.id))
 
     if (onlyInArr1.length > 0) {
-      throw new HttpError("validation_failed", `Unknown step IDs: ${onlyInArr1.join(", ")}`)
+      throw new HttpError("validation_failed", "The step order is out of date. Reload and try again.")
     }
 
     if (onlyInArr2.length > 0) {
-      throw new HttpError("validation_failed", `Missing step IDs: ${onlyInArr2.join(", ")}`)
+      throw new HttpError("validation_failed", "The step order is out of date. Reload and try again.")
     }
 
     return await tx.update(templateSteps)
@@ -202,7 +202,7 @@ templateDraftsRouter.patch("/:templateId/draft/steps/:stepId", route({
 
     const issues = templateStepRuleIssues(merged)
     if (issues.length > 0) {
-      throw new HttpError("validation_failed", "The request is invalid", issues.map(issue => ({ location: "body", ...issue })))
+      throw new HttpError("validation_failed", "Some fields require changes", issues.map(issue => ({ location: "body", ...issue })))
     }
 
     const [step] = await tx.update(templateSteps)

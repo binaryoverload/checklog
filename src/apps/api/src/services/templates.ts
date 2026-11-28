@@ -13,7 +13,7 @@ export async function lockTemplate(tx: Transaction, userContext: UserContext, te
     .where(and(eq(templates.id, templateId), eq(templates.organizationId, userContext.organization.id)))
     .for("update")
   if (!template) throw new HttpError("not_found", "Template not found")
-  if (template.status === "archived") throw new HttpError("conflict", "Template is archived")
+  if (template.status === "archived") throw new HttpError("conflict", "This template is archived. Restore it to edit it.")
   return template
 }
 

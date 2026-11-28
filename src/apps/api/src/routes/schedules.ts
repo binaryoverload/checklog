@@ -67,8 +67,8 @@ schedulesRouter.patch("/:scheduleId", route({
 
     await assertTemplateAccessLevel(tx, { member, organization }, schedule.templateId, "edit")
     const [template] = await tx.select({ status: templates.status }).from(templates).where(eq(templates.id, schedule.templateId))
-    if (template?.status === "archived") throw new HttpError("conflict", "Template is archived")
-    if (schedule.status === "archived") throw new HttpError("conflict", "Cannot update archived schedule")
+    if (template?.status === "archived") throw new HttpError("conflict", "This template is archived. Restore it to change its schedules.")
+    if (schedule.status === "archived") throw new HttpError("conflict", "This schedule is archived. Restore it to change it.")
 
     // If either the recurrence or the timezone change we need to compute a new rrule
     const rrule = body.recurrence || body.timezone
@@ -106,8 +106,8 @@ schedulesRouter.post("/:scheduleId/pause", route({
     const schedule = await lockSchedule(tx, { member, organization }, params.scheduleId)
 
     await assertTemplateAccessLevel(tx, { member, organization }, schedule.templateId, "edit")
-    if (schedule.status === "archived") throw new HttpError("conflict", "Cannot update archived schedule")
-    if (schedule.status === "paused") throw new HttpError("conflict", "Schedule already paused")
+    if (schedule.status === "archived") throw new HttpError("conflict", "This schedule is archived. Restore it to change it.")
+    if (schedule.status === "paused") throw new HttpError("conflict", "This schedule is already paused")
 
     const [updatedSchedule] = await tx.update(schedules)
       .set({
@@ -132,8 +132,8 @@ schedulesRouter.post("/:scheduleId/resume", route({
     const schedule = await lockSchedule(tx, { member, organization }, params.scheduleId)
 
     await assertTemplateAccessLevel(tx, { member, organization }, schedule.templateId, "edit")
-    if (schedule.status === "archived") throw new HttpError("conflict", "Cannot update archived schedule")
-    if (schedule.status === "active") throw new HttpError("conflict", "Schedule already active")
+    if (schedule.status === "archived") throw new HttpError("conflict", "This schedule is archived. Restore it to change it.")
+    if (schedule.status === "active") throw new HttpError("conflict", "This schedule isn't paused")
 
     const rrule = new RRuleTemporal({ rruleString: schedule.rrule })
     const next = rrule.next()
@@ -162,7 +162,7 @@ schedulesRouter.post("/:scheduleId/archive", route({
     const schedule = await lockSchedule(tx, { member, organization }, params.scheduleId)
 
     await assertTemplateAccessLevel(tx, { member, organization }, schedule.templateId, "edit")
-    if (schedule.status === "archived") throw new HttpError("conflict", "Cannot archive already archived schedule")
+    if (schedule.status === "archived") throw new HttpError("conflict", "This schedule is already archived")
 
     const [updatedSchedule] = await tx.update(schedules)
       .set({
@@ -188,9 +188,9 @@ schedulesRouter.post("/:scheduleId/restore", route({
 
     await assertTemplateAccessLevel(tx, { member, organization }, schedule.templateId, "edit")
     const [template] = await tx.select({ status: templates.status }).from(templates).where(eq(templates.id, schedule.templateId))
-    if (template?.status === "archived") throw new HttpError("conflict", "Template is archived")
+    if (template?.status === "archived") throw new HttpError("conflict", "This template is archived. Restore it to change its schedules.")
 
-    if (schedule.status !== "archived") throw new HttpError("conflict", "Cannot unarchive non-archived schedule")
+    if (schedule.status !== "archived") throw new HttpError("conflict", "This schedule isn't archived")
 
     const [updatedSchedule] = await tx.update(schedules)
       .set({

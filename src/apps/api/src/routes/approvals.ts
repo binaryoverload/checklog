@@ -34,8 +34,8 @@ approvalsRouter.post("/:approvalId/decisions", route({
 
     const { run, step, templateId } = await requireRunStep(tx, { member, organization }, row.runStep.runId, row.runStep.id, "assignee")
 
-    if (run.status !== "in_progress") throw new HttpError("conflict", "Run not in progress")
-    if (step.status !== "pending") throw new HttpError("conflict", "Approval already decided")
+    if (run.status !== "in_progress") throw new HttpError("conflict", `This run is already ${run.status}`)
+    if (step.status !== "pending") throw new HttpError("conflict", "This step has already been approved")
 
     await tx.update(approvalRequests).set({ status: body.decision }).where(eq(approvalRequests.id, params.approvalId))
     await tx.insert(approvalDecisions).values({

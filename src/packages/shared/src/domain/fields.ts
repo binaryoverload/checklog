@@ -36,7 +36,7 @@ export const fieldOptionsSchema = z.discriminatedUnion("type", [
     if (data.minLength !== undefined && data.maxLength !== undefined && data.minLength > data.maxLength) {
       ctx.addIssue({
         code: "custom",
-        message: "minLength cannot be greater than maxLength",
+        message: "The minimum length can't be more than the maximum",
         path: ["minLength"],
       })
     }
@@ -51,7 +51,7 @@ export const fieldOptionsSchema = z.discriminatedUnion("type", [
     if (data.min !== undefined && data.max !== undefined && data.min > data.max) {
       ctx.addIssue({
         code: "custom",
-        message: "min cannot be greater than max",
+        message: "The minimum can't be more than the maximum",
         path: ["min"],
       })
     }
@@ -119,7 +119,7 @@ export function validateFieldValue(options: FieldOptions, value: FieldValue | nu
   if (value == null) return issues
 
   const incorrectType = () => {
-    issues.push({ path: ["type"], message: "Type mismatch" })
+    issues.push({ path: ["type"], message: "This value doesn't match the field's type" })
     return issues
   }
 
@@ -133,29 +133,43 @@ export function validateFieldValue(options: FieldOptions, value: FieldValue | nu
       return issues
     case "dropdown":
       if (value.type !== "dropdown") return incorrectType()
-      if (!options.multiple && value.values.length > 1) issue("values", "Too many choices selected")
-      if (value.values.some(v => !options.choices.map(c => c.value).includes(v))) issue("values", "Invalid choice")
+      if (!options.multiple && value.values.length > 1) issue("values", "Choose only one option")
+      if (value.values.some(v => !options.choices.map(c => c.value).includes(v))) issue("values", "Choose one of the listed options")
       return issues
     case "text":
       if (value.type !== "text") return incorrectType()
-      if (!options.multiLine && value.value.includes("\n")) issue("value", "Multiline not allowed")
-      if (options.maxLength != null && value.value.length > options.maxLength) issue("value", `Text must have at most ${options.maxLength} characters`)
-      if (options.minLength != null && value.value.length < options.minLength) issue("value", `Text must have at least ${options.minLength} characters`)
-      if (options.pattern && !RegExp(`^(?:${options.pattern})$`).test(value.value)) issue("value", "Invalid format")
+      if (!options.multiLine && value.value.includes("\n")) issue("value", "Use a single line")
+      if (options.maxLength != null && value.value.length > options.maxLength) issue("value", `Use at most ${options.maxLength} characters`)
+      if (options.minLength != null && value.value.length < options.minLength) issue("value", `Use at least ${options.minLength} characters`)
+      if (options.pattern && !RegExp(`^(?:${options.pattern})$`).test(value.value)) issue("value", "This doesn't match the required format")
       return issues
     case "number":
       if (value.type !== "number") return incorrectType()
-      if (options.min != null && value.value < options.min) issue("value", `Value must be >= ${options.min}`)
-      if (options.max != null && value.value > options.max) issue("value", `Value must be <= ${options.max}`)
+      if (options.min != null && value.value < options.min) issue("value", `Enter a number of at least ${options.min}`)
+      if (options.max != null && value.value > options.max) issue("value", `Enter a number of at most ${options.max}`)
       if (options.decimalPlaces !== undefined && Number(value.value.toFixed(options.decimalPlaces)) !== value.value) {
-        issue("value", `Value must have at most ${options.decimalPlaces} decimal places`)
+        issue(
+          "value",
+          options.decimalPlaces === 0
+            ? "Enter a whole number"
+            : `Use at most ${options.decimalPlaces} decimal places`,
+        )
       }
       return issues
     case "date":
       if (value.type !== "date") return incorrectType()
-      if (options.dateType !== value.dateType) issue("dateType", "Incorrect date type")
-      if (options.dateType === "date" && options.allowFuture === false && value.value > now.date) issue("value", "Future dates not allowed")
-      if (options.dateType === "datetime" && options.allowFuture === false && new Date(value.value) > now.datetime) issue("value", "Future dates not allowed")
+      if (options.dateType !== value.dateType) {
+        issue(
+          "dateType",
+          {
+            date: "Enter a date",
+            datetime: "Enter a date and time",
+            time: "Enter a time",
+          }[options.dateType],
+        )
+      }
+      if (options.dateType === "date" && options.allowFuture === false && value.value > now.date) issue("value", "Choose a date that isn't in the future")
+      if (options.dateType === "datetime" && options.allowFuture === false && new Date(value.value) > now.datetime) issue("value", "Choose a date and time that isn't in the future")
       return issues
     default:
       options satisfies never

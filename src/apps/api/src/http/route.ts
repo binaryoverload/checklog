@@ -73,7 +73,7 @@ export function route<S extends RouteOptions>(options: S, handler: RouteHandler<
     })
 
     if (!session && optionsWithDefaults.auth === "private") {
-      throw new HttpError("unauthorized", "Authentication required")
+      throw new HttpError("unauthorized", "Sign in to continue")
     }
 
     let activeOrganization: ActiveOrganization | null = null
@@ -82,7 +82,7 @@ export function route<S extends RouteOptions>(options: S, handler: RouteHandler<
     }
 
     if (optionsWithDefaults.impersonation === "refuse" && session?.session.impersonatedBy) {
-      throw new HttpError("forbidden", "Impersonation is not allowed for this route")
+      throw new HttpError("forbidden", "This can't be done while impersonating someone")
     }
 
     for (const location of ["params", "query", "body"] as const) {
@@ -104,7 +104,7 @@ export function route<S extends RouteOptions>(options: S, handler: RouteHandler<
     }
 
     if (details.length > 0) {
-      throw new HttpError("validation_failed", "The request is invalid", details)
+      throw new HttpError("validation_failed", "Some fields require changes", details)
     }
 
     const tzHeader = req.header("X-Timezone")

@@ -66,7 +66,7 @@ runsRouter.post("/", route({ body: createRunBodySchema }, async ({ body, member,
     await assertTemplateAccessLevel(tx, { member, organization }, template.id, "run")
 
     const startIssues = await runStartIssues(tx, template)
-    if (startIssues.length) throw new HttpError("precondition_failed", "Run cannot be started", startIssues)
+    if (startIssues.length) throw new HttpError("precondition_failed", "This template can't be started yet", startIssues)
 
     const run = await startRun(tx, {
       template,
@@ -90,7 +90,7 @@ runsRouter.post("/:runId/cancel", route({ params: typeIdParamsSchema({ runId: "r
       throw new HttpError("forbidden", "You need run access to the template to cancel this run")
     }
 
-    if (run.status !== "in_progress") throw new HttpError("conflict", "Run not in progress")
+    if (run.status !== "in_progress") throw new HttpError("conflict", `This run is already ${run.status}`)
 
     const [updatedRun] = await tx.update(runs).set({ status: "cancelled" }).where(eq(runs.id, run.id)).returning()
     if (!updatedRun) throw new HttpError("internal", "Failed to update run")

@@ -13,7 +13,7 @@ import type { RunListScope, TemplateAccessLevel } from "@checklog/shared/domain"
 
 export function assertCan(member: Member, permissions: OrgStatementsCheckInput): void {
   if (!memberCan(member, permissions)) {
-    throw new HttpError("forbidden", "You do not have permission to perform this action")
+    throw new HttpError("forbidden", "You don't have access to do this")
   }
 }
 
@@ -31,7 +31,7 @@ export function platformCan(user: User, permissions: PlatformStatementsCheckInpu
 
 export function assertPlatformCan(user: User, permissions: PlatformStatementsCheckInput): void {
   if (!platformCan(user, permissions)) {
-    throw new HttpError("forbidden", "You do not have permission to perform this action")
+    throw new HttpError("forbidden", "You don't have access to do this")
   }
 }
 
@@ -207,6 +207,6 @@ export async function assertTemplateAccessLevel(
   if (level === null) throw new HttpError("not_found", "Template not found")
 
   if (!templateAccessIncludes(level, requiredLevel)) {
-    throw new HttpError("forbidden", "You do not have permission to perform this action")
+    throw new HttpError("forbidden", "You don't have access to do this")
   }
 }

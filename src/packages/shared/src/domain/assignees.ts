@@ -79,7 +79,7 @@ export function missingAssigneeIssues(
         problem: "missing_assignee",
         stepId: step.id,
         fieldId: null,
-        message: "Step has an invalid assignee",
+        message: "The member or group this step was assigned to has been removed",
       })
     }
   }

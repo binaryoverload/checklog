@@ -68,11 +68,11 @@ export async function lockRun(tx: Database, runId: string, context: UserContext)
 export async function runStartIssues(tx: Database, template: Template): Promise<PreconditionIssue[]> {
   const issues: PreconditionIssue[] = []
   if (template.status === "archived") {
-    issues.push({ location: "resource", resourceType: "template", templateId: template.id, problem: "template_archived", message: "Template is archived" })
+    issues.push({ location: "resource", resourceType: "template", templateId: template.id, problem: "template_archived", message: "This template is archived. Restore it to start a run." })
     return issues
   }
   if (template.currentVersionId == null) {
-    issues.push({ location: "resource", resourceType: "template", templateId: template.id, problem: "no_current_version", message: "Template has no current version" })
+    issues.push({ location: "resource", resourceType: "template", templateId: template.id, problem: "no_current_version", message: "This template hasn't been published yet" })
     return issues
   }
   const [currentVersion] = await tx.select().from(templateVersions).where(eq(templateVersions.id, template.currentVersionId))
@@ -80,7 +80,7 @@ export async function runStartIssues(tx: Database, template: Template): Promise<
   if (!currentVersion) throw new HttpError("internal", "Current version not found")
 
   if (currentVersion.status === "archived") {
-    issues.push({ location: "resource", resourceType: "templateVersion", problem: "version_archived", versionId: currentVersion.id, message: "The current version is archived" })
+    issues.push({ location: "resource", resourceType: "templateVersion", problem: "version_archived", versionId: currentVersion.id, message: "The published version is archived. Publish a new version to start a run." })
   }
 
   const steps = await tx.select().from(templateSteps).where(eq(templateSteps.templateVersionId, currentVersion.id))
@@ -111,7 +111,7 @@ export async function runStartIssues(tx: Database, template: Template): Promise<
         problem: "assignee_outside_organization",
         stepId: step.id,
         fieldId: null,
-        message: "The step's assigned member isn't in this organization",
+        message: "The step's assigned member isn't in this organization. Choose another and publish a new version.",
       })
     }
     if (step.assigneeTeamId != null && !validTeamIds.has(step.assigneeTeamId)) {
@@ -121,7 +121,7 @@ export async function runStartIssues(tx: Database, template: Template): Promise<
         problem: "assignee_outside_organization",
         stepId: step.id,
         fieldId: null,
-        message: "The step's assigned group isn't in this organization",
+        message: "The step's assigned group isn't in this organization. Choose another and publish a new version.",
       })
     }
   }
@@ -199,7 +199,16 @@ export async function requireRunStep(tx: Database, context: UserContext, runId: 
     allowed = true
   }
 
-  if (!allowed) throw new HttpError("forbidden", "You can't act on this step")
+  if (!allowed) {
+    const errorMsg = access === "run"
+      ? "You need run access to this template to do this"
+      : row.step.assigneeType == null
+        ? "You need run access to this template to work on this step"
+        : flatToAssignee(row.step) == null
+          ? "This step's assignee has been removed. Reassign the step first."
+          : "This step is assigned to someone else"
+    throw new HttpError("forbidden", errorMsg)
+  }
 
   return { run, templateId, ...row, templateAccessLevel }
 }
@@ -217,7 +226,7 @@ export async function completeRunIfResolved(tx: Database, run: Run) {
 }
 
 export async function assertNoPendingHaltBefore(tx: Database, run: Run, templateStep: TemplateStep) {
-  const pendingHalts = await tx.select({ id: runSteps.id }).from(runSteps)
+  const pendingHalts = await tx.select({ id: runSteps.id, title: templateSteps.title }).from(runSteps)
     .innerJoin(templateSteps, eq(templateSteps.id, runSteps.templateStepId))
     .where(and(
       eq(runSteps.runId, run.id),
@@ -226,13 +235,13 @@ export async function assertNoPendingHaltBefore(tx: Database, run: Run, template
       eq(runSteps.status, "pending"),
     ))
 
-  if (pendingHalts.length) throw new HttpError("precondition_failed", "Step is blocked", pendingHalts.map(halt => ({
+  if (pendingHalts.length) throw new HttpError("precondition_failed", "This step is waiting for an earlier halt step", pendingHalts.map(halt => ({
     location: "resource",
     resourceType: "runStep",
     problem: "halt_step_not_completed",
     stepId: halt.id,
     fieldId: null,
-    message: "A halt step before this one isn't done",
+    message: `Complete "${halt.title}" first`,
   })))
 }
 

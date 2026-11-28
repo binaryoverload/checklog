@@ -52,14 +52,14 @@ templateAccessRouter.put("/:templateId/access", route({ params: typeIdParamsSche
   if ("memberId" in body) {
     const [found] = await db.select({ id: members.id }).from(members)
       .where(and(eq(members.id, body.memberId), eq(members.organizationId, organization.id)))
-    if (!found) throw new HttpError("validation_failed", "The request is invalid", [{ location: "body", path: ["memberId"], message: "No member with this ID in the organization" }])
+    if (!found) throw new HttpError("validation_failed", "Some fields require changes", [{ location: "body", path: ["memberId"], message: "This member isn't in the organization" }])
 
     grantee = { memberId: body.memberId, teamId: null }
     constraintTarget = [templateAccess.templateId, templateAccess.memberId]
   } else {
     const [found] = await db.select({ id: teams.id }).from(teams)
       .where(and(eq(teams.id, body.teamId), eq(teams.organizationId, organization.id)))
-    if (!found) throw new HttpError("validation_failed", "The request is invalid", [{ location: "body", path: ["teamId"], message: "No team with this ID in the organization" }])
+    if (!found) throw new HttpError("validation_failed", "Some fields require changes", [{ location: "body", path: ["teamId"], message: "This group isn't in the organization" }])
 
     grantee = { memberId: null, teamId: body.teamId }
     constraintTarget = [templateAccess.templateId, templateAccess.teamId]

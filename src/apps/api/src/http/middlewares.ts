@@ -9,7 +9,7 @@ export const platformAdminGuard: RequestHandler = async (req, res, next) => {
   const session = await auth.api.getSession({
     headers: fromNodeHeaders(req.headers),
   })
-  if (!session) return next(new HttpError("unauthorized", "Unauthorized"))
-  if (!isPlatformAdmin(session.user)) return next(new HttpError("forbidden", "Forbidden"))
+  if (!session) return next(new HttpError("unauthorized", "Sign in to continue"))
+  if (!isPlatformAdmin(session.user)) return next(new HttpError("forbidden", "Only platform admins can do this"))
   return next()
 }

@@ -47,7 +47,7 @@ export function templateVersionPublishIssues(
   const issues: PreconditionIssue[] = []
 
   if (steps.length === 0) {
-    issues.push({ location: "resource", resourceType: "templateVersion", problem: "no_steps", versionId, message: "Template must have at least one step" })
+    issues.push({ location: "resource", resourceType: "templateVersion", problem: "no_steps", versionId, message: "Add at least one step before publishing" })
   }
 
   issues.push(...missingAssigneeIssues(steps))
@@ -60,7 +60,7 @@ export function templateVersionPublishIssues(
         problem: "dropdown_without_choices",
         stepId: field.templateStepId,
         fieldId: field.id,
-        message: "Dropdown field has no choices",
+        message: "Add at least one choice to this dropdown",
       })
     }
   }

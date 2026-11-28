@@ -41,7 +41,7 @@ export const runNamePatternSchema = requiredString().superRefine((val, ctx) => {
 
   for (const ph of placeholders) {
     if (!validPlaceholders.includes(ph)) {
-      ctx.addIssue({ code: "custom", message: `Invalid placeholder ${ph}` })
+      ctx.addIssue({ code: "custom", message: `Unknown placeholder ${ph}. Use ${validPlaceholders.join(", ")}.` })
     }
   }
 })

@@ -41,7 +41,7 @@ templatesRouter.post("/", route({ body: createTemplateBodySchema }, async ({ bod
     res.json(toTemplateDto(result))
   } catch (error) {
     if (isUniqueViolation(error, "templates_name_unique_idx")) {
-      throw new HttpError("validation_failed", "Template name must be unique", [{ location: "body", path: ["name"], message: "Template name must be unique" }])
+      throw new HttpError("validation_failed", "Another template already uses this name", [{ location: "body", path: ["name"], message: "Another template already uses this name" }])
     }
     throw error
   }
@@ -182,7 +182,7 @@ templatesRouter.patch("/:templateId", route({ params: typeIdParamsSchema({ templ
     res.json(toTemplateDto(updated))
   } catch (error) {
     if (isUniqueViolation(error, "templates_name_unique_idx")) {
-      throw new HttpError("validation_failed", "Template name must be unique", [{ location: "body", path: ["name"], message: "Template name must be unique" }])
+      throw new HttpError("validation_failed", "Another template already uses this name", [{ location: "body", path: ["name"], message: "Another template already uses this name" }])
     }
     throw error
   }

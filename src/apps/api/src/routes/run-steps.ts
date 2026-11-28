@@ -23,8 +23,8 @@ runStepsRouter.put("/:runId/steps/:stepId/values", route({
   const runData = await db.transaction(async (tx) => {
     const { run, step, templateId } = await requireRunStep(tx, { member, organization }, params.runId, params.stepId, "assignee")
 
-    if (run.status !== "in_progress") throw new HttpError("conflict", "Run not in progress")
-    if (step.status !== "pending") throw new HttpError("conflict", "Step not pending")
+    if (run.status !== "in_progress") throw new HttpError("conflict", `This run is already ${run.status}`)
+    if (step.status !== "pending") throw new HttpError("conflict", `This step is already ${step.status}`)
 
     const values = body.values
 
@@ -41,7 +41,7 @@ runStepsRouter.put("/:runId/steps/:stepId/values", route({
     for (const key of Object.keys(values)) {
       const field = fields.find(f => f.key === key)
       if (!field) {
-        validationIssues.push({ location: "body", path: ["values", key], message: "Unknown field" })
+        validationIssues.push({ location: "body", path: ["values", key], message: "This step has no field with this key" })
         continue
       }
 
@@ -78,9 +78,9 @@ runStepsRouter.post("/:runId/steps/:stepId/complete", route({
   const runData = await db.transaction(async (tx) => {
     const { run, step, templateStep, templateId } = await requireRunStep(tx, { member, organization }, params.runId, params.stepId, "assignee")
 
-    if (run.status !== "in_progress") throw new HttpError("conflict", "Run not in progress")
-    if (step.status !== "pending") throw new HttpError("conflict", "Step not pending")
-    if (templateStep.kind === "approval") throw new HttpError("conflict", "Approval steps are resolved by approving")
+    if (run.status !== "in_progress") throw new HttpError("conflict", `This run is already ${run.status}`)
+    if (step.status !== "pending") throw new HttpError("conflict", `This step is already ${step.status}`)
+    if (templateStep.kind === "approval") throw new HttpError("conflict", "Approval steps are completed by approving them")
 
     await assertNoPendingHaltBefore(tx, run, templateStep)
 
@@ -88,7 +88,7 @@ runStepsRouter.post("/:runId/steps/:stepId/complete", route({
     const values = await tx.select().from(runFieldValues).where(eq(runFieldValues.runStepId, step.id))
 
     const missingFields = missingRequiredFields(fields, values)
-    if (missingFields.length) throw new HttpError("precondition_failed", "Missing fields", missingFields.map(f => ({
+    if (missingFields.length) throw new HttpError("precondition_failed", "Fill in the required fields to complete this step", missingFields.map(f => ({
       location: "resource",
       resourceType: "runStep",
       problem: "missing_field_value",
@@ -118,9 +118,9 @@ runStepsRouter.post("/:runId/steps/:stepId/skip", route({
   const runData = await db.transaction(async (tx) => {
     const { run, step, templateStep, templateId } = await requireRunStep(tx, { member, organization }, params.runId, params.stepId, "assignee")
 
-    if (run.status !== "in_progress") throw new HttpError("conflict", "Run not in progress")
-    if (step.status !== "pending") throw new HttpError("conflict", "Step not pending")
-    if (!templateStep.skippable) throw new HttpError("conflict", "Step not skippable")
+    if (run.status !== "in_progress") throw new HttpError("conflict", `This run is already ${run.status}`)
+    if (step.status !== "pending") throw new HttpError("conflict", `This step is already ${step.status}`)
+    if (!templateStep.skippable) throw new HttpError("conflict", "This step can't be skipped")
 
     await assertNoPendingHaltBefore(tx, run, templateStep)
 
@@ -166,8 +166,8 @@ runStepsRouter.patch("/:runId/steps/:stepId/assignee", route({
   const runData = await db.transaction(async (tx) => {
     const { run, step, templateId } = await requireRunStep(tx, { member, organization }, params.runId, params.stepId, "run")
 
-    if (run.status !== "in_progress") throw new HttpError("conflict", "Run not in progress")
-    if (step.status !== "pending") throw new HttpError("conflict", "Step not pending")
+    if (run.status !== "in_progress") throw new HttpError("conflict", `This run is already ${run.status}`)
+    if (step.status !== "pending") throw new HttpError("conflict", `This step is already ${step.status}`)
 
     await assertAssigneeValid(tx, body.assignee, organization.id)
 

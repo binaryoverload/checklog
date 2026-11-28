@@ -48,7 +48,7 @@ export function encodeCursor(sortKey: string, value: SortValue | null, id: strin
 export function decodeCursor(sortKey: string, cursor: string): { value: SortValue | null, id: string } {
   if (cursor.trim().length === 0) throw new HttpError("bad_request", "Cursor is empty")
   const decoded = safeJsonParse(Buffer.from(cursor, "base64url").toString("utf-8"))
-  if (!decoded) throw new HttpError("bad_request", "Invalid JSON")
+  if (!decoded) throw new HttpError("bad_request", "Invalid cursor")
   const parsed = cursorSchema.safeParse(decoded)
   if (!parsed.success || parsed.data.sortKey !== sortKey) throw new HttpError("bad_request", "Invalid cursor")
   return { value: parsed.data.value, id: parsed.data.id }

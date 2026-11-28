@@ -128,11 +128,11 @@ templateFieldsRouter.put("/:templateId/draft/steps/:stepId/fields/order", route(
     const { onlyInArr1, onlyInArr2 } = diffArrays(body.fieldIds, fields.map(field => field.id))
 
     if (onlyInArr1.length > 0) {
-      throw new HttpError("validation_failed", `Unknown field IDs: ${onlyInArr1.join(", ")}`)
+      throw new HttpError("validation_failed", "The field order is out of date. Reload and try again.")
     }
 
     if (onlyInArr2.length > 0) {
-      throw new HttpError("validation_failed", `Missing field IDs: ${onlyInArr2.join(", ")}`)
+      throw new HttpError("validation_failed", "The field order is out of date. Reload and try again.")
     }
 
     return await tx.update(templateFields)
