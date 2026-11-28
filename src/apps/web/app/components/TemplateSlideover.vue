@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TemplateListItemDto } from "@checklog/shared/api"
 import { templateAccessIncludes } from "@checklog/shared/domain"
-import { useArchiveTemplateMutation, useRestoreTemplateMutation, useTemplateQuery, useTemplateVersionQuery } from "~/queries/templates.ts"
+import { useTemplateQuery, useTemplateVersionQuery } from "~/queries/templates.ts"
 
 const props = defineProps<{ template: TemplateListItemDto }>()
 
@@ -15,35 +15,12 @@ const { data: templateVersion, isLoading: versionLoading } = useTemplateVersionQ
 
 const emit = defineEmits<{ close: [] }>()
 
-const toast = useToast()
-const confirm = useConfirm()
-const archiveMutation = useArchiveTemplateMutation()
-const restoreMutation = useRestoreTemplateMutation()
+const { archiveTemplate, archiveMutation, restoreTemplate, restoreMutation } = useTemplateActions(template)
 
 const archived = computed(() => template.value.status === "archived")
 
 const canEdit = computed(() => templateAccessIncludes(template.value.accessLevel, "edit"))
-const canRun = computed(() => templateAccessIncludes(template.value.accessLevel, "run") && !archived.value)
-
-async function archiveTemplate() {
-  const confirmed = await confirm({
-    title: "Archive template?",
-    description: `Are you sure you would like to archive the template '${template.value.name}'?`,
-    confirmLabel: "Archive",
-    color: "error",
-  })
-  if (confirmed) {
-    archiveMutation.mutate(template.value.id, {
-      onSuccess: () => toast.add({ title: "Template archived" }),
-    })
-  }
-}
-
-function restoreTemplate() {
-  restoreMutation.mutate(template.value.id, {
-    onSuccess: () => toast.add({ title: "Template restored" }),
-  })
-}
+const canRun = computed(() => templateAccessIncludes(template.value.accessLevel, "run"))
 </script>
 
 <template>
@@ -65,8 +42,8 @@ function restoreTemplate() {
           @click="emit('close')"
         />
         <UButton
-          v-if="canRun"
-          label="Start Run"
+          v-if="canRun && !archived"
+          label="Start run"
           color="primary"
           icon="i-lucide-circle-play"
         />
@@ -75,6 +52,7 @@ function restoreTemplate() {
           label="Archive"
           color="error"
           icon="i-lucide-archive"
+          :loading="archiveMutation.isPending.value"
           @click="archiveTemplate"
         />
         <UButton
@@ -82,6 +60,7 @@ function restoreTemplate() {
           label="Restore"
           color="success"
           icon="i-lucide-archive-restore"
+          :loading="restoreMutation.isPending.value"
           @click="restoreTemplate"
         />
       </div>
