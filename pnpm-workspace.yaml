@@ -19,57 +19,57 @@ allowBuilds:
   ssh2: false
 
 catalog:
-  "@better-auth/drizzle-adapter": ^1.7.14
+  "@better-auth/drizzle-adapter": ^1.7.30
   "@eslint-community/eslint-plugin-eslint-comments": ^4.8.1
-  "@eslint/js": ^10.0.0
-  "@iconify-json/lucide": ^1.2.0
+  "@eslint/js": ^10.0.1
+  "@iconify-json/lucide": ^1.2.165
   "@nuxt/eslint": ^1.17.0
-  "@nuxt/ui": ^4.12.0
-  "@stylistic/eslint-plugin": ^5.10.0
-  "@tanstack/vue-query": ^5.105.0
-  "@testcontainers/postgresql": ^12.2.1
+  "@nuxt/ui": ^4.13.1
+  "@stylistic/eslint-plugin": ^6.1.0
+  "@tanstack/vue-query": ^5.108.7
+  "@testcontainers/postgresql": ^12.2.2
   "@types/cors": ^2.8.19
   "@types/express": ^5.0.6
-  "@types/node": ^24.0.0
-  "@types/pg": ^8.15.0
+  "@types/node": ^24.19.4
+  "@types/pg": ^8.23.1
   "@types/supertest": ^7.2.1
-  better-auth: ^1.7.14
+  better-auth: ^1.7.30
   cors: ^2.8.6
-  dotenv: ^18.0.9
+  dotenv: ^18.0.10
   drizzle-kit: ^0.31.11
   drizzle-orm: ^0.45.4
-  eslint: ^10.14.0
-  eslint-plugin-import-x: ^4.17.1
+  eslint: ^10.16.0
+  eslint-plugin-import-x: ^4.19.0
   express: ^5.3.0
-  globals: ^17.0.0
-  nodemailer: ^10.3.1
-  nuxt: ^4.6.3
+  globals: ^17.15.0
+  nodemailer: ^10.6.6
+  nuxt: ^4.7.1
   nuxt-security: ^2.7.0
   pg: ^8.23.1
-  pg-boss: ^12.38.0
-  # Must pair with pg-boss's schema version: 1.12.x and 1.13.x pair with 12.38.x
-  "@pg-boss/dashboard": 1.13.0
-  "@hono/node-server": 2.1.6
-  tailwindcss: ^4.3.3
-  supertest: ^7.3.1
-  tsdown: ^0.23.4
+  pg-boss: ^12.41.0
+  # Dashboard 2.0 depends on pg-boss ^12.40 and @hono/node-server ^2.1.11, so bump the three together
+  "@pg-boss/dashboard": 2.0.0
+  "@hono/node-server": 2.1.11
+  tailwindcss: ^4.3.5
+  supertest: ^7.3.2
+  tsdown: ^0.23.9
   tsx: ^4.23.15
   typeid-js: ^1.2.0
   # typescript-eslint supports TypeScript <6.1; hold here until it supports 7.x
   typescript: ~6.0.3
-  typescript-eslint: ^8.72.1
-  vitest: ^5.1.0
-  "@vitest/ui": ^5.1.0
-  vue-tsc: ^3.3.14
+  typescript-eslint: ^8.75.0
+  vitest: ^5.1.2
+  "@vitest/ui": ^5.1.2
+  vue-tsc: ^3.4.1
   winston: ^3.19.0
   zod: ^4.6.7
-  type-fest: ^5.10.0
-  rrule-temporal: 2.2.8
-  temporal-polyfill: ^1.0.8
+  type-fest: ^6.0.3
+  rrule-temporal: 2.3.1
+  temporal-polyfill: ^1.0.9
   lodash: ^4.18.1
   lodash-es: ^4.18.1
   es-toolkit: ^1.53.2
   luxon: ^3.7.2
-  "@types/luxon": ^3.7.2
-  sharp: ^0.35.5
+  "@types/luxon": ^3.7.6
+  sharp: ^0.35.6
   re2js: ^2.10.0

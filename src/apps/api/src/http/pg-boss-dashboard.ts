@@ -9,7 +9,7 @@ export const pgBossDashboardPath = "/api/admin/jobs"
 process.env.PGBOSS_DASHBOARD_READ_ONLY = "1"
 
 export const pgBossDashboard = createDashboardHandler({
-  databases: [{ url: config.DATABASE_URL, name: "Checklog" }],
+  schemas: [{ url: config.DATABASE_URL, name: "Checklog" }],
   basePath: pgBossDashboardPath,
   siteUrl: new URL(config.PUBLIC_URL).origin,
 })

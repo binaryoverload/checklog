@@ -1,7 +1,7 @@
 import z from "zod"
 
-import type { PreconditionIssue } from "./preconditions.ts"
 import { typeIdSchema } from "../utils/typeid.ts"
+import type { PreconditionIssue } from "./preconditions.ts"
 
 export const assigneeTypes = ["member", "team", "role"] as const
 export const assigneeTypeSchema = z.enum(assigneeTypes)

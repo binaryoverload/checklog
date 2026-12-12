@@ -1,7 +1,5 @@
 import z from "zod"
 
-import type { CreatedFields, UpdatedFields } from "./common.ts"
-import { pageQuerySchema } from "./pagination.ts"
 import { assigneeSchema } from "../domain/assignees.ts"
 import type { Assignee } from "../domain/assignees.ts"
 import { fieldKeySchema, fieldOptionsSchema } from "../domain/fields.ts"
@@ -10,6 +8,8 @@ import { templateAccessLevelSchema, templateStatusSchema, templateStepKindSchema
 import type { TemplateAccessLevel, TemplateStatus, TemplateStepKind, TemplateVersionStatus } from "../domain/templates.ts"
 import { typeIdSchema } from "../utils/typeid.ts"
 import { optionalText, requiredString } from "../utils/zod.ts"
+import type { CreatedFields, UpdatedFields } from "./common.ts"
+import { pageQuerySchema } from "./pagination.ts"
 
 export const templateNameSchema = requiredString().max(200, "Name is too long")
 

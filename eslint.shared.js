@@ -99,8 +99,7 @@ export default defineConfig(
       "@stylistic/object-property-newline": ["error", { allowAllPropertiesOnSameLine: true }],
       // A list whose first item starts on a new line has every item on its own line: object literals, arrays, and
       // the arguments and parameters in parentheses. Object literals with six or more properties are always split.
-      // Experimental in Stylistic, so other lists keep the rules around it.
-      "@stylistic/exp-list-style": ["error", {
+      "@stylistic/list-style": ["error", {
         overrides: {
           "()": { singleLine: { spacing: "never" } },
           "[]": { singleLine: { spacing: "never" } },

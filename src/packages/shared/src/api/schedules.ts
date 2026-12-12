@@ -1,9 +1,9 @@
 import z from "zod"
 
-import type { CreatedFields, UpdatedFields } from "./common.ts"
 import { runNamePatternSchema, scheduleRecurrenceSchema, timezoneSchema } from "../domain/schedules.ts"
 import type { ScheduleRecurrence, ScheduleStatus } from "../domain/schedules.ts"
 import { typeIdSchema } from "../utils/typeid.ts"
+import type { CreatedFields, UpdatedFields } from "./common.ts"
 
 export const listSchedulesQuerySchema = z.object({
   templateId: typeIdSchema("templates"),

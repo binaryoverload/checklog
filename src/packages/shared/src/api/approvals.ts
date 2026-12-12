@@ -1,11 +1,11 @@
 import z from "zod"
 
-import { sortOrderSchema } from "./common.ts"
-import type { CreatedFields, UpdatedFields } from "./common.ts"
-import { pageQuerySchema } from "./pagination.ts"
 import { approvalDecisionStatusSchema } from "../domain/approvals.ts"
 import type { ApprovalDecisionStatus, ApprovalStatus } from "../domain/approvals.ts"
 import { requiredString } from "../utils/zod.ts"
+import { sortOrderSchema } from "./common.ts"
+import type { CreatedFields, UpdatedFields } from "./common.ts"
+import { pageQuerySchema } from "./pagination.ts"
 
 export const approvalDecisionBodySchema = z.strictObject({
   decision: approvalDecisionStatusSchema,
