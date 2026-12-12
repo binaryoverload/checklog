@@ -1,4 +1,14 @@
-// TODO (person): request schemas for the notification routes, then the response types below
+import type { NotificationPayload, NotificationSubjectType, NotificationType } from "../domain/notifications.ts"
 
-// TODO (person): the response type for a notification
-export type NotificationDto = never
+export type NotificationDto = {
+  id: string
+  memberId: string
+  type: NotificationType
+  payload: NotificationPayload
+  subjectType: NotificationSubjectType
+  subjectId: string
+  readAt: string | null
+  createdAt: string
+  createdBy: string
+  updatedAt: string
+}
