@@ -164,7 +164,7 @@ runStepsRouter.patch("/:runId/steps/:stepId/assignee", route({
   body: reassignStepBodySchema,
 }, async ({ params, body, member, organization, res }) => {
   const runData = await db.transaction(async (tx) => {
-    const { run, step, templateId } = await requireRunStep(tx, { member, organization }, params.runId, params.stepId, "run")
+    const { run, step, templateId } = await requireRunStep(tx, { member, organization }, params.runId, params.stepId, "edit")
 
     if (run.status !== "in_progress") throw new HttpError("conflict", `This run is already ${run.status}`)
     if (step.status !== "pending") throw new HttpError("conflict", `This step is already ${step.status}`)

@@ -5,6 +5,9 @@ packages:
 # Run package scripts through pnpm's cross-platform shell so they behave the same on Windows and Unix
 shellEmulator: true
 
+# Only install versions published at least 3 days ago (in minutes), so a compromised release is usually pulled first
+minimumReleaseAge: 4320
+
 # Dependencies allowed to run install scripts
 allowBuilds:
   esbuild: true
@@ -41,6 +44,7 @@ catalog:
   globals: ^17.0.0
   nodemailer: ^10.3.1
   nuxt: ^4.6.3
+  nuxt-security: ^2.7.0
   pg: ^8.23.1
   pg-boss: ^12.38.0
   # Must pair with pg-boss's schema version: 1.12.x and 1.13.x pair with 12.38.x
@@ -68,3 +72,4 @@ catalog:
   luxon: ^3.7.2
   "@types/luxon": ^3.7.2
   sharp: ^0.35.5
+  re2js: ^2.10.0

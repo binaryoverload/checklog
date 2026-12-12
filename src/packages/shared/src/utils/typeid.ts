@@ -8,6 +8,7 @@ const tableToPrefix = {
   // Better Auth, keyed by the model name it passes to advanced.database.generateId
   user: "user",
   session: "sess",
+  rateLimit: "rlim",
   account: "acct",
   verification: "verif",
   organization: "org",

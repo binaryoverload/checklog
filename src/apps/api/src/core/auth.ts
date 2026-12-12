@@ -1,7 +1,9 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter"
 import { betterAuth } from "better-auth"
 import { admin, organization } from "better-auth/plugins"
+import { eq } from "drizzle-orm"
 
+import { users } from "@/db/auth-schema.ts"
 import { db } from "@/db/index.ts"
 import { platformAccessControl, platformRoles, platformAdminRoleName, orgRoles, orgAccessControl } from "@checklog/shared/auth"
 import { organizationTypes } from "@checklog/shared/domain"
@@ -15,6 +17,10 @@ export const auth = betterAuth({
   basePath: "/api/auth",
   emailAndPassword: {
     enabled: true,
+    revokeSessionsOnPasswordReset: true,
+  },
+  rateLimit: {
+    storage: "database",
   },
   database: drizzleAdapter(db, {
     provider: "pg",
@@ -35,8 +41,18 @@ export const auth = betterAuth({
       roles: orgRoles,
       creatorRole: "owner",
       disableOrganizationDeletion: true,
+      // Receiving an invite effectively verifies email
+      requireEmailVerificationOnInvitation: false,
       teams: {
         enabled: true,
+      },
+      organizationHooks: {
+        afterAcceptInvitation: async ({ user }) => {
+          if (user.emailVerified) return
+          await db.update(users)
+            .set({ emailVerified: true })
+            .where(eq(users.id, user.id))
+        },
       },
       schema: {
         organization: {
@@ -85,6 +101,16 @@ export const auth = betterAuth({
   },
   advanced: {
     trustedProxyHeaders: true,
+    ipAddress: {
+      trustedProxies: [
+        "10.0.0.0/8",
+        "172.16.0.0/12",
+        "192.168.0.0/16",
+        "127.0.0.0/8",
+        "::1/128",
+        "fc00::/7",
+      ],
+    },
     database: {
       generateId: ({ model }) => typeIdForModel(model).toString(),
     },

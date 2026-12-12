@@ -1,5 +1,5 @@
 export default defineNuxtConfig({
-  modules: ["@nuxt/eslint", "@nuxt/ui"],
+  modules: ["@nuxt/eslint", "@nuxt/ui", "nuxt-security"],
 
   devtools: { enabled: true },
 
@@ -26,6 +26,25 @@ export default defineNuxtConfig({
   // Nuxt Icon's endpoint defaults to /api/_nuxt_icon, but /api belongs to the Express API
   icon: {
     localApiEndpoint: "/_nuxt_icon",
+  },
+
+  security: {
+    // Nuxt has no server routes, so these belong to the API and the ingress. Behind a proxy every
+    // visitor shares one IP here, so the rate limiter would throttle all of them together.
+    rateLimiter: false,
+    xssValidator: false,
+    corsHandler: false,
+  },
+
+  // Plain-http localhost; some browsers would upgrade its requests to https
+  $development: {
+    security: {
+      headers: {
+        contentSecurityPolicy: {
+          "upgrade-insecure-requests": false,
+        },
+      },
+    },
   },
 
   compatibilityDate: "2026-10-01",

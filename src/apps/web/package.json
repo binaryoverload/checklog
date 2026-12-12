@@ -23,6 +23,7 @@
     "es-toolkit": "catalog:",
     "luxon": "catalog:",
     "nuxt": "catalog:",
+    "nuxt-security": "catalog:",
     "tailwindcss": "catalog:",
     "zod": "catalog:"
   },

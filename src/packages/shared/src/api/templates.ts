@@ -151,8 +151,8 @@ export type TemplateFieldDto = {
 } & CreatedFields & UpdatedFields
 
 export const templateAccessUpsertBodySchema = z.union([
-  z.strictObject({ memberId: z.string(), level: templateAccessLevelSchema }),
-  z.strictObject({ teamId: z.string(), level: templateAccessLevelSchema }),
+  z.strictObject({ memberId: typeIdSchema("member"), level: templateAccessLevelSchema }),
+  z.strictObject({ teamId: typeIdSchema("team"), level: templateAccessLevelSchema }),
 ])
 
 export type TemplateAccessDto = {

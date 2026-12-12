@@ -18,8 +18,8 @@ export const scheduleRecurrenceSchema = z.object({
   startDate: z.iso.date(),
   time: z.iso.time({ precision: -1 }),
   endDate: z.iso.date().optional(),
-  weekdays: z.array(z.enum(["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"])).optional(),
-  months: z.array(z.number().int().min(1).max(12)).optional(),
+  weekdays: z.array(z.enum(["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"])).max(7).optional(),
+  months: z.array(z.number().int().min(1).max(12)).max(12).optional(),
 }).refine((data) => {
   if (data.count && data.endDate) {
     return false
@@ -36,12 +36,14 @@ export const validPlaceholders = [
   "{week}",
 ]
 
-export const runNamePatternSchema = requiredString().superRefine((val, ctx) => {
-  const placeholders = [...val.matchAll(/({\w+})/g)].map(m => m[1]!)
+export const runNamePatternSchema = requiredString()
+  .max(100, "Run template too long")
+  .superRefine((val, ctx) => {
+    const placeholders = [...val.matchAll(/({\w+})/g)].map(m => m[1]!)
 
-  for (const ph of placeholders) {
-    if (!validPlaceholders.includes(ph)) {
-      ctx.addIssue({ code: "custom", message: `Unknown placeholder ${ph}. Use ${validPlaceholders.join(", ")}.` })
+    for (const ph of placeholders) {
+      if (!validPlaceholders.includes(ph)) {
+        ctx.addIssue({ code: "custom", message: `Unknown placeholder ${ph}. Use ${validPlaceholders.join(", ")}.` })
+      }
     }
-  }
-})
+  })

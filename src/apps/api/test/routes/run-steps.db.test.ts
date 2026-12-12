@@ -836,24 +836,24 @@ describe("PATCH /api/runs/:runId/steps/:stepId/assignee", () => {
     expectCreationKept(step!, await storedRunStep(step!.id))
   })
 
-  test.each(["run", "edit"] as const)("lets a member with %s access reassign a step", async (level) => {
+  test("lets a member with edit access reassign a step", async () => {
     const { organization, member } = await signedInMember("viewer")
     const { template, run, runSteps: [step] } = await runWithSteps(organization, [{}])
-    await grant(db, template.id, { organization, memberId: member.id }, level)
+    await grant(db, template.id, { organization, memberId: member.id }, "edit")
 
     expectStatus(await reassign(run, step!, { type: "role", role: "editor" }), 200)
   })
 
-  test("refuses a member with only view access with forbidden and changes nothing", async () => {
+  test.each(["view", "run"] as const)("refuses a member with only %s access with forbidden and changes nothing", async (level) => {
     const { organization, member } = await signedInMember("viewer")
     const { template, run, runSteps: [step] } = await runWithSteps(organization, [{}])
-    await grant(db, template.id, { organization, memberId: member.id }, "view")
+    await grant(db, template.id, { organization, memberId: member.id }, level)
 
     expectError(await reassign(run, step!, { type: "role", role: "editor" }), 403, "forbidden")
     expect(await storedRunStep(step!.id)).toEqual(step)
   })
 
-  test("refuses the step's own assignee without run access with forbidden and changes nothing", async () => {
+  test("refuses the step's own assignee without edit access with forbidden and changes nothing", async () => {
     const { organization, member } = await signedInMember("viewer")
     const { version, templateSteps: [templateStep] } = await publishedTemplate(organization, [{}])
     const run = await insertRun(version)

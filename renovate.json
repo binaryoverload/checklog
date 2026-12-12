@@ -5,6 +5,7 @@
     ":dependencyDashboard",
     "helpers:pinGitHubActionDigests"
   ],
+  "minimumReleaseAge": "3 days",
   "packageRules": [
     {
       "description": "Major upgrades wait for approval on the dependency dashboard",

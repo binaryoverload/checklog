@@ -12,7 +12,7 @@ export default defineNuxtPlugin(() => {
     baseURL: import.meta.server ? config.apiInternalUrl : window.location.origin,
     basePath: "/api/auth",
     fetchOptions: {
-      headers: import.meta.server ? useRequestHeaders(["cookie"]) : undefined,
+      headers: import.meta.server ? useRequestHeaders(["cookie", "x-forwarded-for"]) : undefined,
     },
     plugins: [
       adminClient({ ac: platformAccessControl, roles: platformRoles }),

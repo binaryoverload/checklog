@@ -2,7 +2,7 @@
 // with the visitor's cookie; in the browser it uses the same-origin /api path. Failures throw an ApiError.
 export function useApi() {
   const config = useRuntimeConfig()
-  const headers: Record<string, string> = import.meta.server ? useRequestHeaders(["cookie"]) : {}
+  const headers: Record<string, string> = import.meta.server ? useRequestHeaders(["cookie", "x-forwarded-for"]) : {}
 
   if (import.meta.client) {
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone

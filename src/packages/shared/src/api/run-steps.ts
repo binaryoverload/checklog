@@ -22,7 +22,7 @@ export const reassignStepBodySchema = z.strictObject({
 })
 
 export const skipStepBodySchema = z.strictObject({
-  reason: requiredString(),
+  reason: requiredString().max(500, "Reason too long"),
 })
 
 export type RunStepDto = {

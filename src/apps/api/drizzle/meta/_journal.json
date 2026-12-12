@@ -57,6 +57,13 @@
       "when": 1795394944843,
       "tag": "0007_scheduled_for",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797114807115,
+      "tag": "0008_rate_limiting",
+      "breakpoints": true
     }
   ]
 }

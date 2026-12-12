@@ -207,6 +207,25 @@ Following the [audit log plan](plans/audit-log.md):
 - [ ] Kubernetes manifests: API, worker, web, migrate Job, probes (agent)
 - [ ] Register domains and the `checklog-app` GitHub organization (person; deferred until the MVP, see [decisions](decisions.md))
 
+## Security hardening
+
+From the December 2026 security review:
+
+- [x] `nuxt-security` for the web app's response headers (CSP, HSTS, frame and cross-origin policies), with its rate limiter, XSS validator and CORS handler off since Nuxt has no server routes (agent)
+- [x] Three-day minimum release age in pnpm and Renovate (agent)
+- [x] Postgres and Mailpit published on localhost only in `docker-compose.yaml` (agent)
+- [x] `Cross-Origin-Embedder-Policy: credentialless` on the pg-boss dashboard's responses, so the jobs page can frame it under the web app's COEP (person)
+- [x] Text field patterns can't stall the API with catastrophic backtracking: pick an approach and cap pattern and value lengths (person)
+- [x] Reassigning a run step needs edit access to the template (person; tests updated by agent)
+- [x] Better Auth rate limiting: trust private-range proxies, store counts in Postgres (`rate_limits` table and a TypeID prefix), and have SSR calls pass on the client IP (person)
+  - [x] Config, schema, TypeID prefix and SSR headers
+  - [x] Migration for `rate_limits`
+- [x] Invitations count as email verification: `requireEmailVerificationOnInvitation: false` on the organization plugin, and an `afterAcceptInvitation` hook that marks the user's email verified (person)
+- [x] `revokeSessionsOnPasswordReset: true` (person)
+- [x] Login redirect refuses protocol-relative paths such as `//host` and `/\host` (person)
+- [x] Length limits on the free-text inputs that have none: skip reasons, approval comments, field values and options (person)
+- [ ] Clear the transitive `pnpm audit` advisories in build and dev tooling as upstream releases land (agent)
+
 ## Housekeeping
 
 - [x] ESLint: require reasons on disable comments, and enforce import order and `import type` (agent)

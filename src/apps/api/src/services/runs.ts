@@ -180,7 +180,7 @@ export async function startRun(tx: Database, data: StartRunData) {
   return run
 }
 
-type StepAccess = "assignee" | "view" | "run"
+type StepAccess = "assignee" | "view" | "run" | "edit"
 export async function requireRunStep(tx: Database, context: UserContext, runId: string, stepId: string, access: StepAccess) {
   const { run, templateId, templateAccessLevel } = await lockRun(tx, runId, context)
 
@@ -192,8 +192,8 @@ export async function requireRunStep(tx: Database, context: UserContext, runId: 
   let allowed
   if (access === "assignee") {
     allowed = canActOnStep(row.step, context.member, await getMemberTeamIds(tx, context), templateAccessLevel)
-  } else if (access === "run") {
-    allowed = templateAccessLevel != null && templateAccessIncludes(templateAccessLevel, "run")
+  } else if (templateAccessIncludes(access, "run")) {
+    allowed = templateAccessLevel != null && templateAccessIncludes(templateAccessLevel, access)
   } else {
     // lockRun already checks for visibility
     allowed = true
@@ -202,11 +202,13 @@ export async function requireRunStep(tx: Database, context: UserContext, runId: 
   if (!allowed) {
     const errorMsg = access === "run"
       ? "You need run access to this template to do this"
-      : row.step.assigneeType == null
-        ? "You need run access to this template to work on this step"
-        : flatToAssignee(row.step) == null
-          ? "This step's assignee has been removed. Reassign the step first."
-          : "This step is assigned to someone else"
+      : access === "edit"
+        ? "You need edit access to this template to do this"
+        : row.step.assigneeType == null
+          ? "You need run access to this template to work on this step"
+          : flatToAssignee(row.step) == null
+            ? "This step's assignee has been removed. Reassign the step first."
+            : "This step is assigned to someone else"
     throw new HttpError("forbidden", errorMsg)
   }
 

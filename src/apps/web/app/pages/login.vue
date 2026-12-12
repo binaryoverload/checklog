@@ -58,7 +58,8 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
     return
   }
   await queryClient.refetchQueries({ queryKey: ["session"] })
-  const redirect = typeof route.query.redirect === "string" && route.query.redirect.startsWith("/") ? route.query.redirect : "/"
+  // A redirect must start with /, but not a //
+  const redirect = typeof route.query.redirect === "string" && route.query.redirect.match(/^\/(?![/\\])/) ? route.query.redirect : "/"
   await navigateTo(redirect)
 }
 </script>

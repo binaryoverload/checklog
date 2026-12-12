@@ -9,7 +9,7 @@ import { requiredString } from "../utils/zod.ts"
 
 export const approvalDecisionBodySchema = z.strictObject({
   decision: approvalDecisionStatusSchema,
-  comment: requiredString().optional(),
+  comment: requiredString().max(500, "Comment too long").optional(),
 }).refine(b => b.decision === "approved" || (b.decision === "rejected" && b.comment), { path: ["comment"], error: "Comment required for rejection" })
 export type ApprovalDecisionBody = z.infer<typeof approvalDecisionBodySchema>
 

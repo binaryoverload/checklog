@@ -1,3 +1,4 @@
+import { RE2JS } from "re2js"
 import z from "zod"
 
 import { requiredString } from "../utils/zod.ts"
@@ -14,20 +15,21 @@ export const fieldOptionsSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("dropdown"),
     choices: z.array(z.object({
-      value: z.string(),
-      label: z.string(),
-    })),
+      value: z.string().max(50, "Value too long"),
+      label: z.string().max(50, "Label too long"),
+    })).max(25, "Too many choices"),
     multiple: z.boolean(),
   }),
   z.object({
     type: z.literal("text"),
     multiLine: z.boolean(),
     minLength: z.number().int().nonnegative().optional(),
-    maxLength: z.number().int().nonnegative().optional(),
+    maxLength: z.number().int().max(10_000, "Max length too long").nonnegative().optional(),
     pattern: z.string()
+      .max(100)
       .refine((v) => {
         try {
-          new RegExp(v)
+          RE2JS.compile(v)
           return true
         } catch { return false }
       }, "Invalid regex")
@@ -43,10 +45,10 @@ export const fieldOptionsSchema = z.discriminatedUnion("type", [
   }),
   z.object({
     type: z.literal("number"),
-    decimalPlaces: z.number().int().nonnegative().optional(),
+    decimalPlaces: z.number().int().max(10).nonnegative().optional(),
     min: z.number().optional(),
     max: z.number().optional(),
-    unit: z.string().optional(),
+    unit: z.string().max(20, "Unit too long").optional(),
   }).superRefine((data, ctx) => {
     if (data.min !== undefined && data.max !== undefined && data.min > data.max) {
       ctx.addIssue({
@@ -73,7 +75,7 @@ export const fieldKeySchema = requiredString().max(50).regex(/^[a-z][a-z0-9_]*$/
 export const fieldValueSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("text"),
-    value: z.string(),
+    value: z.string().max(10_000, "Value too long"),
   }),
   z.object({
     type: z.literal("number"),
@@ -103,7 +105,7 @@ export const fieldValueSchema = z.discriminatedUnion("type", [
   }),
   z.object({
     type: z.literal("dropdown"),
-    values: z.array(z.string()),
+    values: z.array(z.string()).max(25),
   }),
 ])
 
@@ -141,7 +143,7 @@ export function validateFieldValue(options: FieldOptions, value: FieldValue | nu
       if (!options.multiLine && value.value.includes("\n")) issue("value", "Use a single line")
       if (options.maxLength != null && value.value.length > options.maxLength) issue("value", `Use at most ${options.maxLength} characters`)
       if (options.minLength != null && value.value.length < options.minLength) issue("value", `Use at least ${options.minLength} characters`)
-      if (options.pattern && !RegExp(`^(?:${options.pattern})$`).test(value.value)) issue("value", "This doesn't match the required format")
+      if (options.pattern && !RE2JS.compile(options.pattern).matches(value.value)) issue("value", "This doesn't match the required format")
       return issues
     case "number":
       if (value.type !== "number") return incorrectType()

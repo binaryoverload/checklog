@@ -41,6 +41,8 @@ export function createApp() {
   app.all("/api/auth/*splat", toNodeHandler(auth))
 
   app.use([pgBossDashboardPath, `${pgBossDashboardPath}.data`], platformAdminGuard, (req, res) => {
+    // This page is embedded in the web app, COEP in the web app requires this header on iframes
+    res.setHeader("Cross-Origin-Embedder-Policy", "credentialless")
     req.url = req.originalUrl // Express strips the mount path; the handler needs it
     pgBossDashboardListener(req, res)
   })

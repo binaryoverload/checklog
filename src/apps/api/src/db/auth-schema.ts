@@ -6,6 +6,7 @@ import {
   boolean,
   integer,
   index,
+  bigint,
 
 } from "drizzle-orm/pg-core"
 import type { AnyPgColumn } from "drizzle-orm/pg-core"
@@ -49,6 +50,13 @@ export const sessions = pgTable(
   },
   table => [index("sessions_userId_idx").on(table.userId)],
 )
+
+export const rateLimits = pgTable("rate_limits", {
+  id: text("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  count: integer("count").default(0).notNull(),
+  lastRequest: bigint("last_request", { mode: "number" }).notNull(),
+})
 
 export const accounts = pgTable(
   "accounts",
