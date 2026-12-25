@@ -77,7 +77,7 @@ UI screens are written by a person under the [AI use policy](../AGENTS.md); agen
 - [ ] Groups: create, rename, delete, add and remove members (person)
 - [x] `useConfirm()` composable over `useOverlay` with a shared confirm modal, resolving `true` or `false`, for archiving, deleting and leaving with unsaved changes (person)
 - [ ] Switching organization: invalidate the session and organization queries and reset the rest, rather than `resetQueries()` on everything, which briefly shows `SelectOrganizationScreen` (person)
-- [ ] Template list: numbered pages with `UPagination` and a plain query with `keepPreviousData`, and say "1 template" for a single template (person)
+- [x] Template list: numbered pages with `UPagination` and a plain query with `keepPreviousData`, and say "1 template" for a single template (person)
 
 ### Templates
 
@@ -229,7 +229,7 @@ From the December 2026 security review:
 ## Housekeeping
 
 - [x] ESLint: require reasons on disable comments, and enforce import order and `import type` (agent)
-- [ ] Push local commits to `origin/main` (5 commits ahead when this list was started)
+- [x] Push local commits to `origin/main` (5 commits ahead when this list was started)
 - [x] Patch and minor dependency upgrades (December 2026), and Stylistic 6 and type-fest 6 (agent)
 - [x] pg-boss 12.41 with `@pg-boss/dashboard` 2.0 and `@hono/node-server` 2.1.11, which renames the dashboard's `databases` option to `schemas` (agent)
 - [ ] TypeScript 7, once typescript-eslint supports it (agent)
