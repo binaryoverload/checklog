@@ -36,7 +36,7 @@ const links = computed(() => compact<ButtonProps | undefined>([
         to: `/templates/${id}/edit`,
       }
     : undefined,
-  canRun.value && !archived.value
+  canRun.value && !archived.value && template.value?.currentVersion
     ? {
         label: "Start run",
         color: "primary",
@@ -106,6 +106,11 @@ const links = computed(() => compact<ButtonProps | undefined>([
         { label: 'Access', value: 'access' },
         { label: 'History', value: 'history' }
       ]"
+      :ui="{
+        root: 'items-start overflow-x-auto pb-px [scrollbar-width:none]',
+        list: 'min-w-max',
+        trigger: 'shrink-0',
+      }"
       class="w-full"
     />
     <div class="mt-4">
