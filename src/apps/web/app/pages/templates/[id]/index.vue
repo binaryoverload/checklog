@@ -3,7 +3,7 @@ import type { ButtonProps } from "@nuxt/ui"
 import { compact } from "es-toolkit"
 
 import { templateAccessIncludes } from "@checklog/shared/domain"
-import { useTemplateQuery } from "~/queries/templates.ts"
+import { useTemplateQuery, useTemplateVersionQuery } from "~/queries/templates.ts"
 
 definePageMeta({ title: "Template" })
 
@@ -11,8 +11,13 @@ const route = useRoute()
 
 const id = route.params.id as string
 
-const templateQuery = useTemplateQuery(() => id)
+const templateQuery = useTemplateQuery(id)
 const template = computed(() => templateQuery.data?.value)
+
+const currentVersionQuery = useTemplateVersionQuery(id, () => template.value?.currentVersion?.id)
+const currentVersion = computed(() => currentVersionQuery.data?.value)
+
+const tab = ref("steps")
 
 const { archiveTemplate, archiveMutation, restoreTemplate, restoreMutation, startRun, startRunMutation } = useTemplateActions(template)
 
@@ -91,16 +96,30 @@ const links = computed(() => compact<ButtonProps | undefined>([
       </template>
     </UPageHeader>
     <UTabs
+      v-model="tab"
       variant="link"
       :content="false"
       :items="[
-        { label: 'Steps', disabled: template.currentVersion == null },
-        { label: 'Details' },
-        { label: 'Schedule' },
-        { label: 'Access' },
-        { label: 'History' }
+        { label: 'Steps', value: 'steps' },
+        { label: 'Details', value: 'details' },
+        { label: 'Schedule', value: 'schedule' },
+        { label: 'Access', value: 'access' },
+        { label: 'History', value: 'history' }
       ]"
       class="w-full"
     />
+    <div class="mt-4">
+      <div v-if="tab === 'steps'">
+        <UEmpty
+          v-if="!template.currentVersion"
+          icon="i-lucide-file-pen"
+          title="Not published yet"
+          description="Steps appear here once the template is published."
+        />
+        <TemplateStepList v-else-if="currentVersion" :steps="currentVersion.steps" />
+        <UAlert v-else-if="currentVersionQuery.isError.value" color="error" title="Couldn't load the steps" />
+        <USkeleton v-else class="h-32 w-full" />
+      </div>
+    </div>
   </div>
 </template>
