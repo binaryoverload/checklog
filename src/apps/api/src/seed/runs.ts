@@ -20,6 +20,8 @@ interface SeedRunStep {
   skipped?: { by: OrgRole, reason: string }
   // An approval step's decisions, oldest first. An approval completes the step
   decisions?: { by: OrgRole, decision: ApprovalDecisionStatus, comment?: string }[]
+  // The assigned member or group was removed after the run started
+  assigneeRemoved?: boolean
 }
 
 interface SeedRun {
@@ -95,6 +97,18 @@ export const runDefinitions: SeedRun[] = [
     steps: [
       { completedBy: "editor", values: { free_disk_gb: { type: "number", value: 39.2 } } },
       { notes: [{ by: "viewer", body: "I'll look at the logs after the deploy this afternoon." }] },
+    ],
+  },
+  {
+    // Stuck until the error log step is reassigned
+    template: "Weekly server checks",
+    name: "Server checks, database servers",
+    startedBy: "editor",
+    startedDaysAgo: 3,
+    status: "in_progress",
+    steps: [
+      { completedBy: "editor", values: { free_disk_gb: { type: "number", value: 88.1 }, backups_ran: { type: "checkbox", value: true } } },
+      { assigneeRemoved: true },
     ],
   },
   {
@@ -213,6 +227,10 @@ async function insertRun(tx: Transaction, definition: SeedRun, organization: See
     const row = steps[index]
     if (!row) throw new Error(`Seed run ${definition.name} has more steps than ${definition.template}`)
     const { step, templateStep } = row
+
+    if (seedStep.assigneeRemoved) {
+      await tx.update(runSteps).set({ assigneeMemberId: null, assigneeTeamId: null }).where(eq(runSteps.id, step.id))
+    }
 
     for (const note of seedStep.notes ?? []) {
       const createdAt = nextMoment()

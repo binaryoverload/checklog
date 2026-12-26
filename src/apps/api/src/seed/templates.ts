@@ -28,6 +28,8 @@ interface SeedStep {
   isHalt?: boolean
   skippable?: boolean
   assignee?: SeedAssignee
+  // The assigned member or group has since been removed, so the step has no one until it's reassigned
+  assigneeRemoved?: boolean
   dueOffset?: string
   fields?: SeedField[]
 }
@@ -194,6 +196,21 @@ export const templateDefinitions: SeedTemplate[] = [
     access: [{ to: { group: "Maintenance" }, level: "view" }],
   },
   {
+    // Can't start a run until both removed assignees are replaced
+    name: "Forklift inspection",
+    description: "Weekly check before the forklift is used",
+    versions: [
+      {
+        status: "published",
+        steps: [
+          { title: "Check the forks and mast", assignee: { member: "editor" }, assigneeRemoved: true, dueOffset: "P1D" },
+          { title: "Test the brakes and horn", assignee: { group: "Maintenance" }, assigneeRemoved: true },
+          { title: "File the inspection sheet", assignee: { role: "editor" } },
+        ],
+      },
+    ],
+  },
+  {
     name: "New starter onboarding",
     description: "Not published yet",
     createdBy: "editor",
@@ -274,6 +291,7 @@ async function insertTemplate(tx: Transaction, definition: SeedTemplate, organiz
         dueOffset: seedStep.dueOffset ?? null,
         createdBy,
         ...assigneeToFlat(resolveAssignee(seedStep.assignee, organization, groups)),
+        ...(seedStep.assigneeRemoved ? { assigneeMemberId: null, assigneeTeamId: null } : {}),
       }).returning()
 
       const fields = seedStep.fields ?? []
