@@ -9,7 +9,7 @@ definePageMeta({ title: "Template" })
 
 const route = useRoute()
 
-const id = route.params.id as string
+const id = route.params.templateId as string
 
 const templateQuery = useTemplateQuery(id)
 const template = computed(() => templateQuery.data?.value)
