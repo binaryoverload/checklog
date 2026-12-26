@@ -211,6 +211,63 @@ export const templateDefinitions: SeedTemplate[] = [
     ],
   },
   {
+    name: "Vehicle check",
+    description: "Before a van leaves the depot",
+    versions: [
+      {
+        status: "published",
+        steps: [
+          {
+            title: "Record the vehicle",
+            assignee: { role: "editor" },
+            fields: [
+              { key: "registration", label: "Registration", options: { type: "text", multiLine: false, minLength: 2, maxLength: 8 } },
+              { key: "mileage", label: "Mileage", options: { type: "number", decimalPlaces: 0, unit: "miles" } },
+            ],
+          },
+          {
+            title: "Walk around the vehicle",
+            instructions: "Check **both sides**, the front and the back:\n\n- Tyres\n- Lights\n- Bodywork",
+            assignee: { member: "editor" },
+            dueOffset: "PT1H",
+            fields: [
+              {
+                key: "highest_tyre_pressure",
+                label: "Highest tyre pressure across all four wheels, measured before driving while the tyres are cold",
+                options: { type: "number", max: 80, unit: "psi" },
+              },
+              {
+                key: "damage_found",
+                label: "Damage found",
+                helpText: "Choose every area with new damage, however small. Leave this empty if there isn't any. Damage already on the vehicle's record doesn't need to be reported again.",
+                required: false,
+                options: {
+                  type: "dropdown",
+                  choices: [
+                    { value: "front_bumper", label: "Front bumper" },
+                    { value: "rear_bumper", label: "Rear bumper" },
+                    { value: "bonnet", label: "Bonnet" },
+                    { value: "roof", label: "Roof" },
+                    { value: "windscreen", label: "Windscreen" },
+                    { value: "driver_door", label: "Driver's door" },
+                    { value: "passenger_door", label: "Passenger door" },
+                    { value: "sliding_door", label: "Sliding side door" },
+                    { value: "rear_doors", label: "Rear doors" },
+                    { value: "mirrors", label: "Mirrors" },
+                    { value: "lights", label: "Lights or indicators" },
+                    { value: "wheels", label: "Wheels or wheel trims" },
+                  ],
+                  multiple: true,
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    access: [{ to: { member: "editor" }, level: "run" }],
+  },
+  {
     name: "New starter onboarding",
     description: "Not published yet",
     createdBy: "editor",
