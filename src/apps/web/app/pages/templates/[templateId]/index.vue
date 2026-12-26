@@ -127,7 +127,7 @@ const links = computed(() => compact<ButtonProps | undefined>([
           description="Steps appear here once the template is published."
         />
         <TemplateStepList v-else-if="currentVersion" :steps="currentVersion.steps" />
-        <UAlert v-else-if="currentVersionQuery.isError.value" color="error" title="Couldn't load the steps" />
+        <ErrorAlert v-else-if="currentVersionQuery.isError.value" title="Couldn't load the steps" />
         <USkeleton v-else class="h-32 w-full" />
       </div>
       <div v-else-if="tab ==='history'">

@@ -43,6 +43,6 @@ const versions = computed(() => allTemplateVersions.value?.filter(v => v.status 
       </span>
     </NuxtLink>
   </div>
-  <UAlert v-else-if="isError" color="error" title="Couldn't load the versions" />
+  <ErrorAlert v-else-if="isError" title="Couldn't load the versions" />
   <USkeleton v-else class="h-32 w-full" />
 </template>

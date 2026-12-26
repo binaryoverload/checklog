@@ -12,7 +12,6 @@ const templateQuery = useTemplateQuery(templateId)
 const template = computed(() => templateQuery.data?.value)
 
 const versionQuery = useTemplateVersionQuery(templateId, templateVersionId)
-onServerPrefetch(versionQuery.suspense)
 const version = computed(() => versionQuery.data?.value)
 </script>
 
@@ -45,7 +44,7 @@ const version = computed(() => versionQuery.data?.value)
       </template>
     </UPageHeader>
     <TemplateStepList v-if="version" :steps="version.steps" />
-    <UAlert v-else-if="versionQuery.isError.value" color="error" title="Couldn't load this version" />
+    <ErrorAlert v-else-if="versionQuery.isError.value" title="Couldn't load this version" />
     <USkeleton v-else class="h-32 w-full" />
   </div>
 </template>

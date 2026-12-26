@@ -69,6 +69,10 @@ export function useTemplateVersionsQuery(templateId: MaybeRefOrGetter<string>) {
 export function useTemplateVersionQuery(templateId: MaybeRefOrGetter<string>, versionId: MaybeRefOrGetter<string | null | undefined>) {
   const api = useApi()
   const query = useQuery(computed(() => templateQueries.version(api, toValue(templateId), toValue(versionId))))
+  // Without a version ID the query is disabled, and suspense() would never resolve
+  onServerPrefetch(async () => {
+    if (toValue(versionId)) await query.suspense()
+  })
   return query
 }
 
