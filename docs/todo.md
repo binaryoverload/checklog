@@ -107,7 +107,7 @@ One pull request per item:
   - `PUT /templates/:templateId/access` grants a member or group a level, or changes the level of their existing grant
   - `DELETE /templates/:templateId/access/:accessId` revokes a grant
 - [ ] UI: template list, template details page (read-only current version, versions, and actions by access), template editor (steps and fields), publish, versions and access settings (person)
-  - [ ] `MarkdownText`: render step instructions with micromark, keeping raw HTML off, and style its lists and links (person)
+  - [x] `MarkdownText`: render step instructions with micromark, keeping raw HTML off, and style its lists and links (person)
 - [ ] Later: `search` on name in `GET /templates`, an optional `ilike` filter that escapes `%` and `_` (person)
 
 ### Runs
