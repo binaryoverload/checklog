@@ -7,7 +7,7 @@ export function membersQueryOptions(authClient: AuthClient, organizationId: stri
   })
 }
 
-function useActiveOrganizationId() {
+export function useActiveOrganizationId() {
   const { data: session } = useSessionQuery()
   return computed(() => session.value?.session.activeOrganizationId ?? null)
 }
