@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { data: organizations, isPending } = useOrganizationsQuery()
+const { data: organizations, isError } = useOrganizationsQuery()
 const setActive = useSetActiveOrganization()
 </script>
 
@@ -12,7 +12,7 @@ const setActive = useSetActiveOrganization()
       </div>
       <div class="space-y-2">
         <UEmpty
-          v-if="!isPending && (!organizations || organizations.length === 0)"
+          v-if="organizations?.length === 0"
           title="No organizations found"
           description="You are not a member of any organization."
           variant="soft"
@@ -26,26 +26,21 @@ const setActive = useSetActiveOrganization()
             }
           ]"
         />
-        <UButton
-          v-for="organization in organizations"
-          v-else
-          :key="organization.id"
-          :label="organization.name"
-          color="neutral"
-          block
-          :loading="setActive.isPending.value && setActive.variables.value === organization.id"
-          :disabled="setActive.isPending.value && setActive.variables.value !== organization.id"
-          @click="setActive.mutate(organization.id)"
-        />
+        <template v-else-if="organizations">
+          <UButton
+            v-for="organization in organizations"
+            :key="organization.id"
+            :label="organization.name"
+            color="neutral"
+            block
+            :loading="setActive.isPending.value && setActive.variables.value === organization.id"
+            :disabled="setActive.isPending.value && setActive.variables.value !== organization.id"
+            @click="setActive.mutate(organization.id)"
+          />
+        </template>
+        <ErrorAlert v-else-if="isError" title="Couldn't load your organizations" />
+        <USkeleton v-else class="h-8 w-full" />
       </div>
-      <UAlert
-        v-if="setActive.error.value"
-        title="Failed to set your active organization"
-        description="An error occurred - please try again."
-        color="error"
-        variant="subtle"
-        class="mt-4"
-      />
     </UCard>
   </div>
 </template>
