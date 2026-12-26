@@ -97,18 +97,7 @@ const canRun = computed(() => templateAccessIncludes(template.value.accessLevel,
                   <p>{{ step.title }}</p>
                   <div class="flex gap-2 items-center text-muted">
                     <span>{{ step.fields.length }} {{ step.fields.length === 1 ? 'field' : 'fields' }}</span>
-                    <UBadge
-                      v-if="step.isHalt"
-                      color="warning"
-                      icon="i-lucide-octagon-pause"
-                      label="Halt"
-                    />
-                    <UBadge
-                      v-if="step.skippable"
-                      color="neutral"
-                      icon="i-lucide-skip-forward"
-                      label="Skippable"
-                    />
+                    <StepRuleBadge :is-halt="step.isHalt" :skippable="step.skippable" />
                   </div>
                 </div>
               </div>
