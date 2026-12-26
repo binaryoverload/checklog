@@ -22,6 +22,7 @@
     "better-auth": "catalog:",
     "es-toolkit": "catalog:",
     "luxon": "catalog:",
+    "micromark": "catalog:",
     "nuxt": "catalog:",
     "nuxt-security": "catalog:",
     "tailwindcss": "catalog:",
