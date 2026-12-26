@@ -17,7 +17,12 @@ const template = computed(() => templateQuery.data?.value)
 const currentVersionQuery = useTemplateVersionQuery(id, () => template.value?.currentVersion?.id)
 const currentVersion = computed(() => currentVersionQuery.data?.value)
 
-const tab = ref("steps")
+const tabs = ["steps", "details", "schedule", "access", "history"]
+
+const tab = computed({
+  get: () => tabs.find(value => value === route.query.tab) ?? "steps",
+  set: value => navigateTo({ query: { ...route.query, tab: value } }, { replace: true }),
+})
 
 const { archiveTemplate, archiveMutation, restoreTemplate, restoreMutation, startRun, startRunMutation } = useTemplateActions(template)
 

@@ -19,7 +19,7 @@ const version = computed(() => versionQuery.data?.value)
 <template>
   <div v-if="template">
     <!-- TODO (person): show the version's status and who published it -->
-    <UBreadcrumb class="mb-8" :items="[{ label: 'Templates', to: '/templates' }, { label: template.name ?? 'Template', to: `/templates/${templateId}` }, { label: version ? `Version ${version.version}` : 'Version' }]" />
+    <UBreadcrumb class="mb-8" :items="[{ label: 'Templates', to: '/templates' }, { label: template.name ?? 'Template', to: `/templates/${templateId}?tab=history` }, { label: version ? `Version ${version.version}` : 'Version' }]" />
     <UPageHeader v-if="version" :title="`Version ${version.version}`" class="mb-6">
       <template v-if="version.publishedAt" #description>
         Published <NuxtTime :datetime="version.publishedAt" date-style="medium" />
