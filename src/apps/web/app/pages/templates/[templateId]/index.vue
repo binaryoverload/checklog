@@ -125,6 +125,9 @@ const links = computed(() => compact<ButtonProps | undefined>([
         <UAlert v-else-if="currentVersionQuery.isError.value" color="error" title="Couldn't load the steps" />
         <USkeleton v-else class="h-32 w-full" />
       </div>
+      <div v-else-if="tab ==='history'">
+        <TemplateVersionList :template-id="template.id" :current-version-id="template.currentVersion?.id" />
+      </div>
     </div>
   </div>
 </template>
