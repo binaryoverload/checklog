@@ -1,3 +1,4 @@
+import { DateTime } from "luxon"
 import { RE2JS } from "re2js"
 import z from "zod"
 
@@ -176,5 +177,24 @@ export function validateFieldValue(options: FieldOptions, value: FieldValue | nu
     default:
       options satisfies never
       return issues
+  }
+}
+
+export function formatFieldValue(options: FieldOptions, value: Exclude<FieldValue, { dateType: "datetime" }>): string {
+  switch (value.type) {
+    case "text": return value.value
+    case "checkbox": return value.value ? "Yes" : "No"
+    case "number": {
+      const unit = options.type === "number" ? options.unit : undefined
+      return unit ? `${value.value} ${unit}` : String(value.value)
+    }
+    case "dropdown": {
+      const choices = options.type === "dropdown" ? options.choices : []
+      return value.values.map(v => choices.find(c => c.value === v)?.label ?? v).join(", ")
+    }
+    case "date": {
+      const date = DateTime.fromISO(value.value, { locale: "en-GB" })
+      return date.toFormat(value.dateType === "date" ? "d LLL yyyy" : "HH:mm")
+    }
   }
 }

@@ -1,6 +1,7 @@
-import { describe, expect, test } from "vitest"
+import { Settings } from "luxon"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
-import { fieldOptionsSchema, fieldValueSchema, validateFieldValue } from "@checklog/shared/domain"
+import { fieldOptionsSchema, fieldValueSchema, formatFieldValue, validateFieldValue } from "@checklog/shared/domain"
 import type { FieldOptions, FieldValue } from "@checklog/shared/domain"
 
 function issuePaths(options: unknown) {
@@ -261,5 +262,75 @@ describe("validateFieldValue", () => {
     const options: FieldOptions = { type: "text", multiLine: false, maxLength: 3, pattern: "^[0-9]+$" }
 
     expect(paths(options, { type: "text", value: "abcd\ne" })).toEqual([["value"], ["value"], ["value"]])
+  })
+})
+
+describe("formatFieldValue", () => {
+  test("returns text as it was entered, including line breaks", () => {
+    expect(formatFieldValue({ type: "text", multiLine: true }, { type: "text", value: "Pump 2\nreplaced" })).toBe("Pump 2\nreplaced")
+  })
+
+  test.each([
+    ["without a unit", { type: "number" }, 42, "42"],
+    ["with a unit", { type: "number", unit: "GB" }, 41.8, "41.8 GB"],
+    ["zero", { type: "number", unit: "°C" }, 0, "0 °C"],
+    ["a negative number", { type: "number", unit: "°C" }, -2.5, "-2.5 °C"],
+    ["a whole number in a field that allows decimals", { type: "number", decimalPlaces: 1, unit: "GB" }, 64, "64 GB"],
+  ] satisfies [string, FieldOptions, number, string][])("formats a number: %s", (_, options, value, expected) => {
+    expect(formatFieldValue(options, { type: "number", value })).toBe(expected)
+  })
+
+  test.each([
+    ["2026-11-27", "27 Nov 2026"],
+    ["2026-01-05", "5 Jan 2026"],
+  ])("formats the date %s as %s", (value, expected) => {
+    expect(formatFieldValue({ type: "date", dateType: "date", allowFuture: true }, { type: "date", dateType: "date", value })).toBe(expected)
+  })
+
+  describe.each(["America/Los_Angeles", "Pacific/Auckland"])("on a computer in %s", (zone) => {
+    beforeEach(() => {
+      vi.stubEnv("TZ", zone)
+      Settings.resetCaches()
+    })
+
+    afterEach(() => {
+      vi.unstubAllEnvs()
+      Settings.resetCaches()
+    })
+
+    test("keeps the date that was entered", () => {
+      expect(formatFieldValue({ type: "date", dateType: "date", allowFuture: true }, { type: "date", dateType: "date", value: "2026-11-27" })).toBe("27 Nov 2026")
+    })
+
+    test("keeps the time that was entered", () => {
+      expect(formatFieldValue({ type: "date", dateType: "time", allowFuture: true }, { type: "date", dateType: "time", value: "14:30" })).toBe("14:30")
+    })
+  })
+
+  test.each([
+    ["09:05", "09:05"],
+    ["14:30:00", "14:30"],
+  ])("formats the time %s as %s", (value, expected) => {
+    expect(formatFieldValue({ type: "date", dateType: "time", allowFuture: true }, { type: "date", dateType: "time", value })).toBe(expected)
+  })
+
+  test.each([
+    [true, "Yes"],
+    [false, "No"],
+  ])("formats a checkbox that is %s as %s", (value, expected) => {
+    expect(formatFieldValue({ type: "checkbox" }, { type: "checkbox", value })).toBe(expected)
+  })
+
+  test.each([
+    ["one choice", ["fire_door"], "Fire door"],
+    ["several choices", ["fire_door", "stairwell"], "Fire door, Stairwell"],
+  ])("shows a dropdown's labels, not its stored values: %s", (_, values, expected) => {
+    const options: FieldOptions = {
+      type: "dropdown",
+      multiple: true,
+      choices: [{ value: "fire_door", label: "Fire door" }, { value: "stairwell", label: "Stairwell" }],
+    }
+
+    expect(formatFieldValue(options, { type: "dropdown", values })).toBe(expected)
   })
 })
