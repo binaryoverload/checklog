@@ -118,7 +118,7 @@ export async function runStartIssues(tx: Database, template: Template): Promise<
         problem: "assignee_outside_organization",
         stepId: step.id,
         fieldId: null,
-        message: "The step's assigned member isn't in this organization. Choose another and publish a new version.",
+        message: `"${step.title}" is assigned to a member who isn't in this organization. Choose another and publish a new version.`,
       })
     }
     if (step.assigneeTeamId != null && !validTeamIds.has(step.assigneeTeamId)) {
@@ -128,7 +128,7 @@ export async function runStartIssues(tx: Database, template: Template): Promise<
         problem: "assignee_outside_organization",
         stepId: step.id,
         fieldId: null,
-        message: "The step's assigned group isn't in this organization. Choose another and publish a new version.",
+        message: `"${step.title}" is assigned to a group that isn't in this organization. Choose another and publish a new version.`,
       })
     }
   }

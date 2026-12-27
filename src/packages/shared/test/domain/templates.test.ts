@@ -83,11 +83,11 @@ type StepProblem = Extract<PreconditionIssue, { resourceType: "templateStep" }>[
 
 describe("templateVersionPublishIssues", () => {
   const versionId = "tver_draft"
-  const unassigned = { id: "tstep_unassigned", assigneeType: null, assignee: null }
-  const assigned = { id: "tstep_assigned", assigneeType: "member", assignee: { type: "member", memberId: "member_1" } } as const
-  const missing = { id: "tstep_missing", assigneeType: "team", assignee: null } as const
+  const unassigned = { id: "tstep_unassigned", title: "Check the lights", assigneeType: null, assignee: null }
+  const assigned = { id: "tstep_assigned", title: "Check the horn", assigneeType: "member", assignee: { type: "member", memberId: "member_1" } } as const
+  const missing = { id: "tstep_missing", title: "Check the tyres", assigneeType: "team", assignee: null } as const
 
-  const field = (id: string, templateStepId: string, options: FieldOptions) => ({ id, templateStepId, options })
+  const field = (id: string, templateStepId: string, options: FieldOptions) => ({ id, label: `Label of ${id}`, templateStepId, options })
   const emptyDropdown: FieldOptions = { type: "dropdown", choices: [], multiple: false }
   const dropdown: FieldOptions = { type: "dropdown", choices: [{ value: "ok", label: "OK" }], multiple: true }
 
@@ -136,6 +136,20 @@ describe("templateVersionPublishIssues", () => {
       stepProblem("missing_assignee", missing.id),
       stepProblem("dropdown_without_choices", unassigned.id, "tfield_first"),
       stepProblem("dropdown_without_choices", missing.id, "tfield_second"),
+    ])
+  })
+
+  test("names the step or field in each message, so problems of the same kind can be told apart", () => {
+    const alsoMissing = { ...missing, id: "tstep_also_missing", title: "Check the brakes" }
+
+    expect(templateVersionPublishIssues(versionId, [missing, alsoMissing], [
+      field("tfield_first", missing.id, emptyDropdown),
+      field("tfield_second", missing.id, emptyDropdown),
+    ]).map(issue => issue.message)).toEqual([
+      expect.stringContaining("Check the tyres"),
+      expect.stringContaining("Check the brakes"),
+      expect.stringContaining("Label of tfield_first"),
+      expect.stringContaining("Label of tfield_second"),
     ])
   })
 })

@@ -68,7 +68,7 @@ export function flatToAssignee(flat: {
 }
 
 export function missingAssigneeIssues(
-  steps: { id: string, assigneeType: AssigneeType | null, assignee: Assignee | null }[],
+  steps: { id: string, title: string, assigneeType: AssigneeType | null, assignee: Assignee | null }[],
 ): PreconditionIssue[] {
   const issues: PreconditionIssue[] = []
   for (const step of steps) {
@@ -79,7 +79,7 @@ export function missingAssigneeIssues(
         problem: "missing_assignee",
         stepId: step.id,
         fieldId: null,
-        message: "The member or group this step was assigned to has been removed",
+        message: `"${step.title}" was assigned to a member or group that has been removed`,
       })
     }
   }

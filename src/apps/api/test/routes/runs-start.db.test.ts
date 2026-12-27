@@ -333,33 +333,33 @@ describe("POST /api/runs", () => {
       expect(await runsOf(template)).toEqual([])
     })
 
-    test("refuses a step assigned to a member of another organization with precondition_failed, pointing at the step", async () => {
+    test("refuses a step assigned to a member of another organization with precondition_failed, naming the step", async () => {
       const { organization } = await signedInMember("owner")
       const { member: outsider } = await createMember(db, await createOrganization(db), "editor")
-      const { template, templateSteps: [step] } = await publishedTemplate(organization, [{ assigneeType: "member", assigneeMemberId: outsider.id }])
+      const { template, templateSteps: [step] } = await publishedTemplate(organization, [{ title: "Check the tyres", assigneeType: "member", assigneeMemberId: outsider.id }])
 
-      expectPreconditionFailed(await startRun({ templateId: template.id }), [step!.id])
+      expectPreconditionFailed(await startRun({ templateId: template.id }), [step!.id, "Check the tyres"])
       expect(await runsOf(template)).toEqual([])
     })
 
-    test("refuses a step assigned to a group of another organization with precondition_failed, pointing at the step", async () => {
+    test("refuses a step assigned to a group of another organization with precondition_failed, naming the step", async () => {
       const { organization } = await signedInMember("owner")
       const teamId = await createGroup(db, await createOrganization(db))
-      const { template, templateSteps: [step] } = await publishedTemplate(organization, [{ assigneeType: "team", assigneeTeamId: teamId }])
+      const { template, templateSteps: [step] } = await publishedTemplate(organization, [{ title: "Check the tyres", assigneeType: "team", assigneeTeamId: teamId }])
 
-      expectPreconditionFailed(await startRun({ templateId: template.id }), [step!.id])
+      expectPreconditionFailed(await startRun({ templateId: template.id }), [step!.id, "Check the tyres"])
       expect(await runsOf(template)).toEqual([])
     })
 
-    test("lists every problem in one refusal", async () => {
+    test("lists every problem in one refusal, naming each step", async () => {
       const { organization } = await signedInMember("owner")
       const { template, templateSteps: [first, , third] } = await publishedTemplate(organization, [
-        { assigneeType: "member", assigneeMemberId: null },
+        { title: "Check the tyres", assigneeType: "member", assigneeMemberId: null },
         {},
-        { assigneeType: "team", assigneeTeamId: null },
+        { title: "Check the brakes", assigneeType: "team", assigneeTeamId: null },
       ])
 
-      expectPreconditionFailed(await startRun({ templateId: template.id }), [first!.id, third!.id])
+      expectPreconditionFailed(await startRun({ templateId: template.id }), [first!.id, "Check the tyres", third!.id, "Check the brakes"])
     })
 
     test("starts a run with unassigned steps", async () => {

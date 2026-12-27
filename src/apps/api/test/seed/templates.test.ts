@@ -59,11 +59,12 @@ describe("seeded templates", () => {
       test("passes the publish check", () => {
         const steps = version.steps.map((step, index) => ({
           id: `step_${index}`,
+          title: step.title,
           assigneeType: step.assignee ? placeholderAssignee.type : null,
           assignee: step.assignee ? placeholderAssignee : null,
         }))
         const fields = version.steps.flatMap((step, index) =>
-          (step.fields ?? []).map(field => ({ id: field.key, templateStepId: `step_${index}`, options: field.options })))
+          (step.fields ?? []).map(field => ({ id: field.key, label: field.label, templateStepId: `step_${index}`, options: field.options })))
 
         expect(templateVersionPublishIssues("version", steps, fields)).toEqual([])
       })

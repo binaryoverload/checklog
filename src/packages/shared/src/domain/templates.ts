@@ -41,8 +41,8 @@ export function templateStepRuleIssues(step: { kind: TemplateStepKind, isHalt: b
 
 export function templateVersionPublishIssues(
   versionId: string,
-  steps: { id: string, assigneeType: AssigneeType | null, assignee: Assignee | null }[],
-  fields: { id: string, templateStepId: string, options: FieldOptions }[],
+  steps: { id: string, title: string, assigneeType: AssigneeType | null, assignee: Assignee | null }[],
+  fields: { id: string, label: string, templateStepId: string, options: FieldOptions }[],
 ): PreconditionIssue[] {
   const issues: PreconditionIssue[] = []
 
@@ -60,7 +60,7 @@ export function templateVersionPublishIssues(
         problem: "dropdown_without_choices",
         stepId: field.templateStepId,
         fieldId: field.id,
-        message: "Add at least one choice to this dropdown",
+        message: `Add at least one choice to "${field.label}"`,
       })
     }
   }
