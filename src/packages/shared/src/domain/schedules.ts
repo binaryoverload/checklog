@@ -1,5 +1,9 @@
+import { capitalize } from "es-toolkit"
+import { DateTime } from "luxon"
 import z from "zod"
 
+import { monthName } from "../utils/date.ts"
+import { joinWithAnd, ordinal } from "../utils/string.ts"
 import { canonicalTimezone, isValidTimezone } from "../utils/time.ts"
 import { requiredString, hasUniqueItems } from "../utils/zod.ts"
 
@@ -13,6 +17,9 @@ export const timezoneSchema = z.string()
 
 export const weekdays = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] as const
 export type Weekday = typeof weekdays[number]
+export function toSortedWeekdays(days: Weekday[]) {
+  return days.toSorted((a, b) => weekdays.indexOf(a) - weekdays.indexOf(b))
+}
 
 export const scheduleRecurrenceSchema = z.object({
   frequency: z.enum(["yearly", "monthly", "weekly", "daily", "hourly"]),
@@ -59,3 +66,57 @@ export const runNamePatternSchema = requiredString()
       }
     }
   })
+
+export function describeRecurrence(recurrence: ScheduleRecurrence) {
+  const frequencyUnits: Record<ScheduleRecurrence["frequency"], string> = {
+    yearly: "year",
+    monthly: "month",
+    weekly: "week",
+    daily: "day",
+    hourly: "hour",
+  }
+
+  const unit = frequencyUnits[recurrence.frequency]
+  const startDate = DateTime.fromISO(recurrence.startDate, { locale: "en-GB" })
+  const months = (recurrence.months ?? []).toSorted((a, b) => a - b)
+
+  let frequencyDescription = recurrence.interval === 1 ? unit : `${recurrence.interval} ${unit}s`
+
+  if (recurrence.frequency === "weekly") {
+    const days = recurrence.weekdays && recurrence.weekdays.length > 0
+      ? toSortedWeekdays(recurrence.weekdays)
+      : [startDate.weekdayLong!]
+    if (recurrence.interval === 1) {
+      frequencyDescription = joinWithAnd(days.map(capitalize))
+    } else {
+      frequencyDescription += " on " + joinWithAnd(days.map(capitalize))
+    }
+  } else if (recurrence.frequency === "monthly" || (recurrence.frequency === "yearly" && months.length > 0)) {
+    frequencyDescription += " on the " + ordinal(startDate.day)
+  } else if (recurrence.frequency === "yearly") {
+    frequencyDescription += " on " + startDate.toFormat("d MMMM")
+  }
+
+  let timeDescription = `at ${recurrence.time}`
+  if (recurrence.frequency === "hourly") {
+    if (recurrence.interval > 1) {
+      timeDescription = `from ${recurrence.time}`
+    } else {
+      const minutesPast = Number(recurrence.time.split(":")[1])
+      timeDescription = minutesPast === 0
+        ? "on the hour"
+        : `at ${minutesPast} ${minutesPast === 1 ? "minute" : "minutes"} past`
+    }
+  }
+
+  const monthDescription = months.length > 0 ? " in " + joinWithAnd(months.map(monthName)) : ""
+
+  let limitDescription = ""
+  if (recurrence.endDate) {
+    limitDescription = ` until ${DateTime.fromISO(recurrence.endDate, { locale: "en-GB" }).toFormat("d MMM yyyy")}`
+  } else if (recurrence.count) {
+    limitDescription = recurrence.count === 1 ? ", once" : `, ${recurrence.count} times`
+  }
+
+  return `Every ${frequencyDescription} ${timeDescription}${monthDescription}${limitDescription}`
+}

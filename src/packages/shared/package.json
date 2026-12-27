@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "better-auth": "catalog:",
+    "es-toolkit": "catalog:",
     "luxon": "catalog:",
     "re2js": "catalog:",
     "typeid-js": "catalog:",

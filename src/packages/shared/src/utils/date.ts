@@ -13,3 +13,7 @@ export function jsDateToUTCISOTime(date: Date, { includeSeconds = true }: { incl
 
   return includeSeconds ? `${hours}:${minutes}:${seconds}` : `${hours}:${minutes}`
 }
+
+export function monthName(month: number) {
+  return new Date(2020, month - 1, 1).toLocaleString("en-GB", { month: "long" })
+}
