@@ -41,6 +41,7 @@ const columns: TableColumn<TemplateListItemDto>[] = [
   },
   {
     header: "Created By",
+    meta: { class: { th: "hidden xl:table-cell", td: "hidden xl:table-cell" } },
     cell: ({ row }) => h(UserDisplay, { userId: row.original.createdBy }),
   },
   {
