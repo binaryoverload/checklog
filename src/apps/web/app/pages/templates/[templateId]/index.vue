@@ -23,12 +23,7 @@ const nextRunAt = computed(() => schedulesQuery.data.value
   ?.flatMap(s => s.status === "active" && s.nextRunAt ? [s.nextRunAt] : [])
   .sort()[0])
 
-const tabs = ["steps", "schedule", "history"]
-
-const tab = computed({
-  get: () => tabs.find(value => value === route.query.tab) ?? "steps",
-  set: value => navigateTo({ query: { ...route.query, tab: value } }, { replace: true }),
-})
+const tab = useQueryVariable("tab", "steps", ["steps", "schedule", "history"])
 
 const { archiveTemplate, archiveMutation, restoreTemplate, restoreMutation, startRun, startRunMutation } = useTemplateActions(template)
 

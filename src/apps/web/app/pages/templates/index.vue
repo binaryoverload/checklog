@@ -2,9 +2,7 @@
 import type { ButtonProps, TableColumn } from "@nuxt/ui"
 import { capitalize } from "es-toolkit"
 
-import { TemplateSlideover } from "#components"
 import type { TemplateListItemDto } from "@checklog/shared/api"
-import type { TemplateStatus } from "@checklog/shared/domain"
 import { templateStatuses } from "@checklog/shared/domain"
 import { useTemplatesQuery } from "~/queries/templates.ts"
 
@@ -14,6 +12,7 @@ const VersionTags = resolveComponent("VersionTags")
 const TemplateAccessLevelBadge = resolveComponent("TemplateAccessLevelBadge")
 const UserDisplay = resolveComponent("UserDisplay")
 const NuxtTime = resolveComponent("NuxtTime")
+const NuxtLink = resolveComponent("NuxtLink")
 
 const columns: TableColumn<TemplateListItemDto>[] = [
   {
@@ -21,7 +20,7 @@ const columns: TableColumn<TemplateListItemDto>[] = [
     cell: ({ row }) => {
       const { name, description } = row.original
       return h("div", { class: "space-y-1" }, [
-        h("p", { class: "font-semibold text-highlighted" }, name),
+        h(NuxtLink, { to: `/templates/${row.original.id}`, class: "font-semibold text-highlighted" }, () => name),
         description ? h("p", {}, description) : null,
       ])
     },
@@ -66,11 +65,10 @@ const pageLinks = computed<ButtonProps[]>(() => [
   },
 ])
 
-const overlay = useOverlay()
-const slideover = overlay.create(TemplateSlideover)
-
 const createModalOpen = ref(false)
-const selectedTab = ref<TemplateStatus>("active")
+
+const selectedTab = useQueryVariable("status", "active", templateStatuses)
+const page = useQueryVariableInteger("page", 1, 1)
 
 watch(selectedTab, () => {
   page.value = 1
@@ -79,7 +77,6 @@ watch(selectedTab, () => {
 const tabItems = templateStatuses.map(s => ({ label: capitalize(s), value: s }))
 
 const itemsPerPage = 10
-const page = ref(1)
 
 const { data, isLoading } = useTemplatesQuery(() => ({ status: selectedTab.value, limit: itemsPerPage, page: page.value }))
 
@@ -102,7 +99,7 @@ const total = computed(() => data.value?.total)
       :loading="isLoading"
       :data="templates"
       :columns="columns"
-      @select="(_event, row) => slideover.open({ template: row.original })"
+      @select="(_event, row) => navigateTo(`/templates/${row.original.id}`)"
     />
     <div v-if="(total ?? 0) > itemsPerPage" class="flex justify-center py-4">
       <UPagination v-model:page="page" :total="total ?? 0" :items-per-page="itemsPerPage" />
