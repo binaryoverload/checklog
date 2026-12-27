@@ -1,7 +1,7 @@
 import { IANAZone } from "luxon"
 import { describe, expect, test } from "vitest"
 
-import { addOffset, canonicalTimezone, dateInTimezone, isValidTimezone } from "@checklog/shared/utils"
+import { addOffset, canonicalTimezone, dateInTimezone, describeTimezone, isValidTimezone } from "@checklog/shared/utils"
 
 // Europe/London's 2026 changes: the clocks go forward at 01:00 GMT on 29 March, and back at 02:00 BST on 25 October.
 // Instants are written in UTC, with the London wall-clock time in the test name.
@@ -123,5 +123,27 @@ describe("canonicalTimezone", () => {
     ["a fixed offset rather than a zone name", "+01:00"],
   ])("throws for %s", (_description, zone) => {
     expect(() => canonicalTimezone(zone)).toThrow()
+  })
+})
+
+describe("describeTimezone", () => {
+  test.each([
+    ["Europe/London", "2027-01-15T12:00:00Z", "London (UTC+0)"],
+    ["Europe/London", "2027-07-15T12:00:00Z", "London (UTC+1)"],
+    ["America/New_York", "2027-01-15T12:00:00Z", "New York (UTC-5)"],
+    ["America/New_York", "2027-07-15T12:00:00Z", "New York (UTC-4)"],
+    ["Asia/Kolkata", "2027-01-15T12:00:00Z", "Kolkata (UTC+5:30)"],
+    ["America/Argentina/Buenos_Aires", "2027-01-15T12:00:00Z", "Buenos Aires (UTC-3)"],
+  ])("describes %s at %s as %s", (zone, instant, expected) => {
+    expect(describeTimezone(zone, at(instant))).toBe(expected)
+  })
+
+  test("changes the offset at the moment the clocks go forward", () => {
+    expect(describeTimezone("Europe/London", at("2026-03-29T00:59:59Z"))).toBe("London (UTC+0)")
+    expect(describeTimezone("Europe/London", at("2026-03-29T01:00:00Z"))).toBe("London (UTC+1)")
+  })
+
+  test("describes UTC without an offset", () => {
+    expect(describeTimezone("UTC", at("2027-01-15T12:00:00Z"))).toBe("UTC")
   })
 })

@@ -3,6 +3,7 @@ import type { ButtonProps } from "@nuxt/ui"
 import { compact } from "es-toolkit"
 
 import { templateAccessIncludes } from "@checklog/shared/domain"
+import { useSchedulesQuery } from "~/queries/schedules.ts"
 import { useTemplateQuery, useTemplateVersionQuery } from "~/queries/templates.ts"
 
 definePageMeta({ title: "Template" })
@@ -17,7 +18,12 @@ const template = computed(() => templateQuery.data?.value)
 const currentVersionQuery = useTemplateVersionQuery(id, () => template.value?.currentVersion?.id)
 const currentVersion = computed(() => currentVersionQuery.data?.value)
 
-const tabs = ["steps", "details", "schedule", "access", "history"]
+const schedulesQuery = useSchedulesQuery({ templateId: id })
+const nextRunAt = computed(() => schedulesQuery.data.value
+  ?.flatMap(s => s.status === "active" && s.nextRunAt ? [s.nextRunAt] : [])
+  .sort()[0])
+
+const tabs = ["steps", "schedule", "history"]
 
 const tab = computed({
   get: () => tabs.find(value => value === route.query.tab) ?? "steps",
@@ -99,6 +105,17 @@ const links = computed(() => compact<ButtonProps | undefined>([
           </span>
         </span>
       </template>
+      <p v-if="nextRunAt" class="mt-2 flex items-center gap-1.5 text-sm text-muted">
+        <UIcon name="i-lucide-calendar-clock" class="size-4" />
+        <UTooltip text="Shown in your time zone">
+          <span>Next run <NuxtTime
+            :datetime="nextRunAt"
+            date-style="medium"
+            time-style="short"
+            class="font-medium text-highlighted"
+          /></span>
+        </UTooltip>
+      </p>
     </UPageHeader>
     <UTabs
       v-model="tab"
@@ -106,9 +123,7 @@ const links = computed(() => compact<ButtonProps | undefined>([
       :content="false"
       :items="[
         { label: 'Steps', value: 'steps' },
-        { label: 'Details', value: 'details' },
         { label: 'Schedule', value: 'schedule' },
-        { label: 'Access', value: 'access' },
         { label: 'History', value: 'history' }
       ]"
       :ui="{
@@ -128,9 +143,12 @@ const links = computed(() => compact<ButtonProps | undefined>([
         />
         <TemplateStepList v-else-if="currentVersion" :steps="currentVersion.steps" />
         <ErrorAlert v-else-if="currentVersionQuery.isError.value" title="Couldn't load the steps" />
-        <USkeleton v-else class="h-32 w-full" />
+        <USkeleton v-else class="w-full h-32" />
       </div>
-      <div v-else-if="tab ==='history'">
+      <div v-else-if="tab === 'schedule'">
+        <TemplateScheduleList :template-id="template.id" />
+      </div>
+      <div v-else-if="tab === 'history'">
         <TemplateVersionList :template-id="template.id" :current-version-id="template.currentVersion?.id" />
       </div>
     </div>

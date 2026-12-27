@@ -29,3 +29,10 @@ export function getValidTimezone(zone: string): IANAZone<true> {
   if (!isValidTimezone(zone)) throw new Error("Invalid timezone")
   return new IANAZone(zone) as IANAZone<true>
 }
+
+export function describeTimezone(zone: string, at: Date) {
+  if (zone === "UTC") return "UTC"
+
+  const city = zone.split("/").at(-1)!.replaceAll("_", " ")
+  return `${city} (UTC${DateTime.fromJSDate(at, { zone }).toFormat("Z")})`
+}

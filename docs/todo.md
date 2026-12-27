@@ -109,8 +109,8 @@ One pull request per item:
 - [ ] UI: template list, template details page (read-only current version, versions, and actions by access), template editor (steps and fields), publish, versions and access settings (person)
   - [x] Template list, with the slideover (person)
   - [x] Template details page: header, actions by access, the current version's steps and fields, and the version history with a read-only page for each version (person)
-  - [ ] Remove the Details and Access tabs from the details page; they belong in the editor (person)
-  - [ ] Schedule tab on the details page: a read-only list of the template's active and paused schedules, and the next run in the header (person)
+  - [x] Remove the Details and Access tabs from the details page; they belong in the editor (person)
+  - [x] Schedule tab on the details page: a read-only list of the template's schedules, and the next run in the header (person)
   - [ ] Template editor: details, steps and fields on the draft, publish and discard, archiving versions, and access settings (person)
   - [x] `MarkdownText`: render step instructions with micromark, keeping raw HTML off, and style its lists and links (person)
 - [ ] Later: `search` on name in `GET /templates`, an optional `ilike` filter that escapes `%` and `_` (person)
@@ -156,7 +156,7 @@ Helpers the run routes share, each its own small pull request or part of the fir
 - [x] Job: `schedule-run` starts the run with the system actor and the name from the pattern, recording the occurrence in `runs.scheduled_for` so a retry can't start it twice; a paused or archived schedule, or a template that fails the start check, is skipped (person)
 - [ ] Notify the people who can edit the template when a scheduled run is skipped by the start check, once notifications exist (person)
 - [x] Only allow `weekdays` on weekly schedules in `scheduleRecurrenceSchema`, as an RRULE with weekdays runs on every matching day whatever its frequency (person)
-- [ ] UI: schedule settings in the template editor (person)
+- [ ] UI: schedule settings in the template editor, including restoring an archived schedule and resuming it, as it comes back paused (person)
 - [ ] Later: monthly and yearly schedules on the first, second, third, fourth or last of a weekday, such as the last Friday of the month, using `BYSETPOS` (person)
 
 ### Notifications
