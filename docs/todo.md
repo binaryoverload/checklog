@@ -108,7 +108,7 @@ One pull request per item:
   - `DELETE /templates/:templateId/access/:accessId` revokes a grant
 - [ ] UI: template list, template details page (read-only current version, versions, and actions by access), template editor (steps and fields), publish, versions and access settings (person)
   - [x] Template list, opening each template's page, with its status and page number in the URL (person)
-  - [ ] Start run and Edit actions on each row of the template list, and open the editor after creating a template (person)
+  - [x] Start run and Edit actions on each row of the template list, and open the editor after creating a template (person)
   - [x] Template details page: header, actions by access, the current version's steps and fields, and the version history with a read-only page for each version (person)
   - [x] Remove the Details and Access tabs from the details page; they belong in the editor (person)
   - [x] Schedule tab on the details page: a read-only list of the template's schedules, and the next run in the header (person)

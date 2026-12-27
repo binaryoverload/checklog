@@ -11,8 +11,8 @@ definePageMeta({ title: "Templates" })
 const VersionTags = resolveComponent("VersionTags")
 const TemplateAccessLevelBadge = resolveComponent("TemplateAccessLevelBadge")
 const UserDisplay = resolveComponent("UserDisplay")
-const NuxtTime = resolveComponent("NuxtTime")
 const NuxtLink = resolveComponent("NuxtLink")
+const TemplateRowActions = resolveComponent("TemplateRowActions")
 
 const columns: TableColumn<TemplateListItemDto>[] = [
   {
@@ -40,13 +40,12 @@ const columns: TableColumn<TemplateListItemDto>[] = [
     cell: ({ row }) => row.original.currentVersion?.stepCount ?? "-",
   },
   {
-    header: "Created",
-    accessorKey: "createdAt",
-    cell: ({ row }) => h(NuxtTime, { datetime: row.getValue("createdAt"), dateStyle: "short", timeStyle: "short" }),
-  },
-  {
     header: "Created By",
     cell: ({ row }) => h(UserDisplay, { userId: row.original.createdBy }),
+  },
+  {
+    id: "actions",
+    cell: ({ row }) => h(TemplateRowActions, { template: row.original }),
   },
 ]
 

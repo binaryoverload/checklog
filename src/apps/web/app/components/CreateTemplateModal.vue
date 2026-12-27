@@ -22,9 +22,10 @@ const createTemplate = useCreateTemplateMutation()
 const toast = useToast()
 function onSubmit(event: FormSubmitEvent<CreateTemplateBody>) {
   createTemplate.mutate(event.data, {
-    onSuccess: () => {
+    onSuccess: (template) => {
       toast.add({ title: "Created template " + event.data.name })
       close()
+      navigateTo(`/templates/${template.id}/edit`)
     },
   })
 }
@@ -74,7 +75,7 @@ function close() {
     </template>
 
     <template #footer>
-      <div class="flex w-full justify-end gap-2">
+      <div class="flex justify-end w-full gap-2">
         <UButton color="neutral" label="Cancel" @click="close" />
         <UButton
           type="submit"

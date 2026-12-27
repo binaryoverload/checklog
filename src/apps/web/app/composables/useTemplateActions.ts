@@ -38,12 +38,11 @@ export function useTemplateActions(template: MaybeRefOrGetter<TemplateDto | unde
         onSuccess: () => toast.add({ title: "Template restored" }),
       })
     },
-    startRun: (onSuccess?: () => void) => {
+    startRun: () => {
       const current = toValue(template)
       if (!current) return
       startRunMutation.mutate({ templateId: current.id }, {
         onSuccess: (run) => {
-          onSuccess?.()
           navigateTo(`/runs/${run.id}`)
         },
       })
