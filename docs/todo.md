@@ -155,7 +155,9 @@ Helpers the run routes share, each its own small pull request or part of the fir
 - [x] Job: a pg-boss tick every minute that claims due schedules, queues a `schedule-run` job for each in the same transaction, and advances `next_run_at` (person)
 - [x] Job: `schedule-run` starts the run with the system actor and the name from the pattern, recording the occurrence in `runs.scheduled_for` so a retry can't start it twice; a paused or archived schedule, or a template that fails the start check, is skipped (person)
 - [ ] Notify the people who can edit the template when a scheduled run is skipped by the start check, once notifications exist (person)
+- [x] Only allow `weekdays` on weekly schedules in `scheduleRecurrenceSchema`, as an RRULE with weekdays runs on every matching day whatever its frequency (person)
 - [ ] UI: schedule settings in the template editor (person)
+- [ ] Later: monthly and yearly schedules on the first, second, third, fourth or last of a weekday, such as the last Friday of the month, using `BYSETPOS` (person)
 
 ### Notifications
 

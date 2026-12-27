@@ -1,18 +1,17 @@
 import { allowedWeekdays, RRuleTemporal } from "rrule-temporal"
-import type { Freq, Weekday } from "rrule-temporal"
+import type { Freq, Weekday as RRuleWeekday } from "rrule-temporal"
 import { Temporal } from "temporal-polyfill"
 
-import type { ScheduleRecurrence } from "@checklog/shared/domain"
+import { weekdays } from "@checklog/shared/domain"
+import type { ScheduleRecurrence, Weekday } from "@checklog/shared/domain"
 import { toArray } from "@checklog/shared/utils"
 
-const weekdayNames = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] as const
-
-function toRRuleWeekday(day: typeof weekdayNames[number]): Weekday {
-  return allowedWeekdays[weekdayNames.indexOf(day)]!
+function toRRuleWeekday(day: Weekday): RRuleWeekday {
+  return allowedWeekdays[weekdays.indexOf(day)]!
 }
 
-function fromRRuleWeekday(day: Weekday): typeof weekdayNames[number] {
-  return weekdayNames[allowedWeekdays.indexOf(day)]!
+function fromRRuleWeekday(day: RRuleWeekday): Weekday {
+  return weekdays[allowedWeekdays.indexOf(day)]!
 }
 
 export function recurrenceToRRule(recurrence: ScheduleRecurrence, timezone: string): RRuleTemporal {
@@ -52,7 +51,7 @@ export function recurrenceToRRule(recurrence: ScheduleRecurrence, timezone: stri
 export function rruleToRecurrence(rrule: RRuleTemporal): ScheduleRecurrence {
   const options = rrule.options()
 
-  const weekdays = toArray(options.byDay)?.map(w => fromRRuleWeekday(w as Weekday))
+  const weekdays = toArray(options.byDay)?.map(w => fromRRuleWeekday(w as RRuleWeekday))
 
   return {
     frequency: options.freq.toLowerCase() as ScheduleRecurrence["frequency"],

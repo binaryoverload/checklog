@@ -4,3 +4,7 @@ export const requiredString = (message = "Required") => z.string(message).trim()
 
 export const optionalText = (max: number, message: string) =>
   z.string().trim().max(max, message).transform(v => v || null).nullable().optional()
+
+export function hasUniqueItems<T>(arr: T[]) {
+  return new Set(arr).size === arr.length
+}

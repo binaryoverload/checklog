@@ -7,7 +7,7 @@ import type { FieldOptions, FieldType } from "../domain/fields.ts"
 import { templateAccessLevelSchema, templateStatusSchema, templateStepKindSchema, templateStepRuleIssues } from "../domain/templates.ts"
 import type { TemplateAccessLevel, TemplateStatus, TemplateStepKind, TemplateVersionStatus } from "../domain/templates.ts"
 import { typeIdSchema } from "../utils/typeid.ts"
-import { optionalText, requiredString } from "../utils/zod.ts"
+import { hasUniqueItems, optionalText, requiredString } from "../utils/zod.ts"
 import type { CreatedFields, UpdatedFields } from "./common.ts"
 import { pageQuerySchema } from "./pagination.ts"
 
@@ -27,7 +27,7 @@ export type ListTemplatesQuery = z.infer<typeof listTemplatesQuerySchema>
 
 // The IDs of every item in a list exactly once, in their new order
 function orderedIdsSchema(table: Parameters<typeof typeIdSchema>[0], message: string) {
-  return z.array(typeIdSchema(table)).refine(ids => new Set(ids).size === ids.length, message)
+  return z.array(typeIdSchema(table)).refine(hasUniqueItems, message)
 }
 
 export type TemplateDto = {
