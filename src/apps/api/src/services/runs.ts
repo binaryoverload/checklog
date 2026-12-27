@@ -11,7 +11,7 @@ import { allStepsResolved, flatToAssignee, missingAssigneeIssues, templateAccess
 import type { PreconditionIssue } from "@checklog/shared/domain"
 import { addOffset } from "@checklog/shared/utils"
 
-export async function loadRunRows(tx: Database, run: Run, templateId: string): Promise<RunRows> {
+export async function loadRunRows(tx: Database, context: UserContext, run: Run, templateId: string): Promise<RunRows> {
   const templateStepsResult = await tx.select().from(templateSteps)
     .where(eq(templateSteps.templateVersionId, run.templateVersionId))
 
@@ -38,6 +38,12 @@ export async function loadRunRows(tx: Database, run: Run, templateId: string): P
     .innerJoin(runSteps, eq(approvalRequests.runStepId, runSteps.id))
     .where(eq(runSteps.runId, run.id))
 
+  const accessLevel = await templateAccessLevel(tx, context, templateId)
+  const teamIds = await getMemberTeamIds(tx, context)
+  const actionableStepIds = new Set(
+    runStepResult.filter(step => canActOnStep(step, context.member, teamIds, accessLevel)).map(step => step.id),
+  )
+
   return {
     run,
     templateId,
@@ -48,6 +54,7 @@ export async function loadRunRows(tx: Database, run: Run, templateId: string): P
     runFieldValues: runFieldValuesResult,
     approvalRequests: approvalRequestsResult,
     approvalDecisions: approvalDecisionsResult,
+    actionableStepIds,
   }
 }
 

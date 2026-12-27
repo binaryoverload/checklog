@@ -41,6 +41,7 @@ export type RunStepDto = {
 
 export type RunStepWithDetailsDto = RunStepDto & {
   blocked: boolean
+  canAct: boolean
   templateStep: TemplateStepDto
   fields: RunFieldWithValueDto[]
   notes: StepNoteDto[]

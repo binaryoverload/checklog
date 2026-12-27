@@ -46,7 +46,7 @@ approvalsRouter.post("/:approvalId/decisions", route({
       comment: body.comment,
     })
 
-    if (body.decision !== "approved") return await loadRunRows(tx, run, templateId)
+    if (body.decision !== "approved") return await loadRunRows(tx, { member, organization }, run, templateId)
 
     await tx.update(runSteps).set({
       status: "completed",
@@ -58,7 +58,7 @@ approvalsRouter.post("/:approvalId/decisions", route({
 
     await createReachedApprovalRequests(tx, updatedRun, member.userId)
 
-    return await loadRunRows(tx, updatedRun, templateId)
+    return await loadRunRows(tx, { member, organization }, updatedRun, templateId)
   })
 
   res.json(toRunWithDetailsDto(runData))

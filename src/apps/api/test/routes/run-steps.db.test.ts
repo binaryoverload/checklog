@@ -816,6 +816,18 @@ describe("PATCH /api/runs/:runId/steps/:stepId/assignee", () => {
     expect(await storedRunStep(step.id)).toMatchObject({ assigneeType: "member", assigneeMemberId: member.id })
   })
 
+  test("returns canAct for the step's new assignee", async () => {
+    const { organization, member } = await signedInMember("owner")
+    const { member: someoneElse } = await createMember(db, organization, "viewer")
+    const { run, runSteps: [step] } = await runWithSteps(organization, [{}])
+
+    const toSomeoneElse = await reassign(run, step!, { type: "member", memberId: someoneElse.id })
+    const toCaller = await reassign(run, step!, { type: "member", memberId: member.id })
+
+    expect((toSomeoneElse.body as RunWithDetailsDto).steps[0]!.canAct).toBe(false)
+    expect((toCaller.body as RunWithDetailsDto).steps[0]!.canAct).toBe(true)
+  })
+
   test("leaves the template step's assignee as it was", async () => {
     const { organization } = await signedInMember("owner")
     const { member: assignee } = await createMember(db, organization, "viewer")

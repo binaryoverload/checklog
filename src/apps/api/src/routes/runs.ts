@@ -50,7 +50,7 @@ runsRouter.get("/:runId", route({ params: typeIdParamsSchema({ runId: "runs" }) 
     ))
   if (!row) throw new HttpError("not_found", "Run not found")
 
-  const runData = await loadRunRows(db, row.run, row.templateId)
+  const runData = await loadRunRows(db, { member, organization }, row.run, row.templateId)
 
   res.json(toRunWithDetailsDto(runData))
 }))
@@ -77,7 +77,7 @@ runsRouter.post("/", route({ body: createRunBodySchema }, async ({ body, member,
       scheduledFor: null,
     })
 
-    return await loadRunRows(tx, run, template.id)
+    return await loadRunRows(tx, { member, organization }, run, template.id)
   })
 
   res.json(toRunWithDetailsDto(runData))
@@ -95,7 +95,7 @@ runsRouter.post("/:runId/cancel", route({ params: typeIdParamsSchema({ runId: "r
     const [updatedRun] = await tx.update(runs).set({ status: "cancelled" }).where(eq(runs.id, run.id)).returning()
     if (!updatedRun) throw new HttpError("internal", "Failed to update run")
 
-    const runData = await loadRunRows(tx, updatedRun, templateId)
+    const runData = await loadRunRows(tx, { member, organization }, updatedRun, templateId)
 
     return runData
   })

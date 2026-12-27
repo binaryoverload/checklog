@@ -67,7 +67,7 @@ runStepsRouter.put("/:runId/steps/:stepId/values", route({
       set: buildConflictUpdateColumns(runFieldValues, ["updatedBy", "value"]),
     })
 
-    return await loadRunRows(tx, run, templateId)
+    return await loadRunRows(tx, { member, organization }, run, templateId)
   })
   res.json(toRunWithDetailsDto(runData))
 }))
@@ -106,7 +106,7 @@ runStepsRouter.post("/:runId/steps/:stepId/complete", route({
     const updatedRun = await completeRunIfResolved(tx, run)
     await createReachedApprovalRequests(tx, updatedRun, member.userId)
 
-    return await loadRunRows(tx, updatedRun, templateId)
+    return await loadRunRows(tx, { member, organization }, updatedRun, templateId)
   })
   res.json(toRunWithDetailsDto(runData))
 }))
@@ -134,7 +134,7 @@ runStepsRouter.post("/:runId/steps/:stepId/skip", route({
     const updatedRun = await completeRunIfResolved(tx, run)
     await createReachedApprovalRequests(tx, updatedRun, member.userId)
 
-    return await loadRunRows(tx, updatedRun, templateId)
+    return await loadRunRows(tx, { member, organization }, updatedRun, templateId)
   })
   res.json(toRunWithDetailsDto(runData))
 }))
@@ -173,7 +173,7 @@ runStepsRouter.patch("/:runId/steps/:stepId/assignee", route({
 
     await tx.update(runSteps).set(assigneeToFlat(body.assignee)).where(eq(runSteps.id, step.id))
 
-    return await loadRunRows(tx, run, templateId)
+    return await loadRunRows(tx, { member, organization }, run, templateId)
   })
   res.json(toRunWithDetailsDto(runData))
 }))

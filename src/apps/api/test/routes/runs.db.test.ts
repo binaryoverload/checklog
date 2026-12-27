@@ -251,6 +251,66 @@ describe("GET /api/runs/:runId", () => {
     expect(step).toMatchObject({ assignee: null, assigneeMissing: false })
   })
 
+  describe("canAct", () => {
+    // Whether the signed-in member can act on each step, in template order
+    const canActOf = async (runId: string) => {
+      const response = await getRun(runId)
+      expectStatus(response, 200)
+      return (response.body as RunWithDetailsDto).steps.map(step => step.canAct)
+    }
+
+    test("is true only for the steps assigned to the member, their groups or their role", async () => {
+      const { organization, member } = await signedInMember("editor")
+      const { member: someoneElse } = await createMember(db, organization, "viewer")
+      const ownTeamId = await createGroup(db, organization, [member])
+      const otherTeamId = await createGroup(db, organization, [someoneElse])
+      const { version, templateSteps } = await publishedTemplate(organization, [{}, {}, {}, {}, {}, {}])
+      const run = await insertRun(version)
+      await insertRunStep(run, templateSteps[0]!, { assigneeType: "member", assigneeMemberId: member.id })
+      await insertRunStep(run, templateSteps[1]!, { assigneeType: "member", assigneeMemberId: someoneElse.id })
+      await insertRunStep(run, templateSteps[2]!, { assigneeType: "team", assigneeTeamId: ownTeamId })
+      await insertRunStep(run, templateSteps[3]!, { assigneeType: "team", assigneeTeamId: otherTeamId })
+      await insertRunStep(run, templateSteps[4]!, { assigneeType: "role", assigneeRole: "editor" })
+      await insertRunStep(run, templateSteps[5]!, { assigneeType: "role", assigneeRole: "admin" })
+
+      expect(await canActOf(run.id)).toEqual([true, false, true, false, true, false])
+    })
+
+    test.each([
+      ["view", false],
+      ["run", true],
+      ["edit", true],
+    ] as const)("for an unassigned step and a member with %s access is %s", async (level, expected) => {
+      const { organization, member } = await signedInMember("viewer")
+      const { template, run } = await runWithSteps(organization, [{}])
+      await grant(db, template.id, { organization, memberId: member.id }, level)
+
+      expect(await canActOf(run.id)).toEqual([expected])
+    })
+
+    test("is false for an owner on a step assigned to someone else, or whose assigned member has been removed", async () => {
+      const { organization } = await signedInMember("owner")
+      const { member: someoneElse } = await createMember(db, organization, "viewer")
+      const { version, templateSteps } = await publishedTemplate(organization, [{}, {}])
+      const run = await insertRun(version)
+      await insertRunStep(run, templateSteps[0]!, { assigneeType: "member", assigneeMemberId: someoneElse.id })
+      await insertRunStep(run, templateSteps[1]!, { assigneeType: "member", assigneeMemberId: null })
+
+      expect(await canActOf(run.id)).toEqual([false, false])
+    })
+
+    test("is about permission only, so it stays true for blocked and completed steps", async () => {
+      const { organization, member } = await signedInMember("owner")
+      const { version, templateSteps } = await publishedTemplate(organization, [{}, { isHalt: true }, {}])
+      const run = await insertRun(version)
+      await insertRunStep(run, templateSteps[0]!, { status: "completed", completedAt: new Date(), completedBy: member.userId })
+      await insertRunStep(run, templateSteps[1]!)
+      await insertRunStep(run, templateSteps[2]!)
+
+      expect(await canActOf(run.id)).toEqual([true, true, true])
+    })
+  })
+
   describe("who can see it", () => {
     test.each(["owner", "admin"])("lets an %s see any run in the organization", async (role) => {
       const { organization } = await signedInMember(role)

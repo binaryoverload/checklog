@@ -17,6 +17,7 @@ export interface RunRows {
   runFieldValues: RunFieldValue[]
   approvalRequests: ApprovalRequest[]
   approvalDecisions: ApprovalDecision[]
+  actionableStepIds: Set<string>
 }
 
 type RunStepApproval = { request: ApprovalRequest, decisions: ApprovalDecision[] }
@@ -69,6 +70,7 @@ export function toRunWithDetailsDto(rows: RunRows): RunWithDetailsDto {
       notesByStep[step.id] ?? [],
       approvalsByStep[step.id] ?? null,
       blockedSteps.has(step.id),
+      rows.actionableStepIds.has(step.id),
     )
     return dto
   })
@@ -105,12 +107,14 @@ export function toRunStepWithDetailsDto(
   notes: StepNote[],
   approval: RunStepApproval | null,
   blocked: boolean,
+  canAct: boolean,
 ): RunStepWithDetailsDto {
   const valuesByField = keyBy(values, value => value.templateFieldId)
 
   return {
     ...toRunStepDto(row, approval),
     blocked,
+    canAct,
     templateStep: toTemplateStepDto(templateStep),
     fields: sortBy(fields, ["position"]).map(field => toRunFieldWithValueDto(field, valuesByField[field.id])),
     notes: sortBy(notes, ["createdAt", "id"]).map(toStepNoteDto),
