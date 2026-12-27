@@ -1,6 +1,7 @@
 import { keepPreviousData, queryOptions, skipToken, useMutation, useQuery, useQueryClient } from "@tanstack/vue-query"
 
 import type { TemplateAccessWithNameDto, ListTemplatesQuery, TemplateDetailsDto, TemplateVersionDto, TemplateVersionWithStepsDto, TemplateListItemDto, CreateTemplateBody, TemplateDto, UpdateTemplateBody, PageResult } from "@checklog/shared/api"
+import { scheduleKeys } from "~/queries/schedules.ts"
 
 type Api = ReturnType<typeof useApi>
 
@@ -116,6 +117,7 @@ export function useArchiveTemplateMutation() {
     onSuccess: (_template, id) => Promise.all([
       queryClient.invalidateQueries({ queryKey: templateKeys.lists() }),
       queryClient.invalidateQueries({ queryKey: templateKeys.detail(id) }),
+      queryClient.invalidateQueries({ queryKey: scheduleKeys.list({ templateId: id }) }),
     ]),
   })
 }

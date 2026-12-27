@@ -8,6 +8,7 @@ import type { CreatedFields, UpdatedFields } from "./common.ts"
 export const listSchedulesQuerySchema = z.object({
   templateId: typeIdSchema("templates"),
 })
+export type ListSchedulesQuery = z.infer<typeof listSchedulesQuerySchema>
 
 export const createScheduleSchema = z.strictObject({
   templateId: typeIdSchema("templates"),
