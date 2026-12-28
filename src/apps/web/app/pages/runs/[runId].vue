@@ -1,9 +1,30 @@
 <script setup lang="ts">
+import { useRunQuery } from "~/queries/runs.ts"
+
 definePageMeta({ title: "Run" })
+
+const route = useRoute()
+
+const id = route.params.runId as string
+
+const { data: run } = useRunQuery(id)
+
+// TODO (person): how many steps are resolved, and the halt step that blocked steps are waiting for
+// TODO (person): show ErrorAlert when the run can't be loaded, and a skeleton while it loads
 </script>
 
 <template>
-  <div>
-    <!-- TODO (person): the run page: steps with fields and values, complete, skip, notes, reassign, cancel, and approve or reject on approval steps -->
+  <div v-if="run">
+    <div class="flex flex-col gap-6">
+      <RunStepItem
+        v-for="step in run.steps"
+        :key="step.id"
+        :step="step"
+        :run-status="run.status"
+      />
+    </div>
+    <!-- TODO (person): breadcrumb and header: name, RunStatusBadge, the template's name when the viewer can see it, and who started it and when -->
+    <!-- TODO (person): progress, as resolved steps out of the total -->
+    <!-- TODO (person): fill in fields, complete, skip, add notes, reassign, cancel, and approve or reject -->
   </div>
 </template>
