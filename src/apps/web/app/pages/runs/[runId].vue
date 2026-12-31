@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { systemScheduleActor } from "@checklog/shared/auth"
 import { useRunQuery } from "~/queries/runs.ts"
 
 definePageMeta({ title: "Run" })
@@ -7,19 +8,41 @@ const route = useRoute()
 
 const id = route.params.runId as string
 
-const { data: run } = useRunQuery(id)
+const { data: run, isError } = useRunQuery(id)
 
 const waitingForStep = computed(() => {
   const halt = run.value?.steps.find(s => s.templateStep.isHalt && s.status === "pending")
   return halt && halt.templateStep.position + 1
 })
 
-// TODO (person): how many steps are resolved
-// TODO (person): show ErrorAlert when the run can't be loaded, and a skeleton while it loads
+const resolvedSteps = computed(() => run.value?.steps.filter(s => s.status !== "pending").length ?? 0)
 </script>
 
 <template>
   <div v-if="run">
+    <UBreadcrumb class="mb-8" :items="[{ label: 'Runs', to: '/runs' }, { label: run.name }]" />
+    <UPageHeader>
+      <template #title>
+        <span class="flex flex-wrap items-center gap-4">
+          {{ run.name }}
+          <RunStatusBadge :status="run.status" size="lg" />
+        </span>
+      </template>
+      <p class="flex flex-wrap mt-2 text-sm gap-x-2 text-muted">
+        <RunTemplateLink :template-id="run.templateId" />
+        <span>
+          <template v-if="run.createdBy === systemScheduleActor">Started by a schedule</template>
+          <template v-else>Started by <UserName :user-id="run.createdBy" /></template>
+          on <NuxtTime :datetime="run.createdAt" date-style="medium" time-style="short" />
+        </span>
+      </p>
+    </UPageHeader>
+
+    <div class="flex flex-col gap-2 mb-8">
+      <p class="text-sm text-muted">{{ resolvedSteps }} of {{ run.steps.length }} steps done</p>
+      <UProgress :model-value="resolvedSteps" :max="run.steps.length" aria-label="Steps done" />
+    </div>
+
     <div class="flex flex-col gap-6">
       <RunStepItem
         v-for="step in run.steps"
@@ -29,8 +52,8 @@ const waitingForStep = computed(() => {
         :waiting-for-step="waitingForStep"
       />
     </div>
-    <!-- TODO (person): breadcrumb and header: name, RunStatusBadge, the template's name when the viewer can see it, and who started it and when -->
-    <!-- TODO (person): progress, as resolved steps out of the total -->
     <!-- TODO (person): fill in fields, complete, skip, add notes, reassign, cancel, and approve or reject -->
   </div>
+  <ErrorAlert v-else-if="isError" title="Couldn't load this run" />
+  <USkeleton v-else class="w-full h-64" />
 </template>
