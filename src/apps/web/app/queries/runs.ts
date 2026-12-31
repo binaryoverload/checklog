@@ -1,6 +1,6 @@
 import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/vue-query"
 
-import type { CreateRunBody, ListRunsQuery, PageResult, RunDto, RunWithDetailsDto } from "@checklog/shared/api"
+import type { CreateRunBody, ListRunsQuery, PageResult, RunListItemDto, RunWithDetailsDto } from "@checklog/shared/api"
 
 type Api = ReturnType<typeof useApi>
 
@@ -14,7 +14,7 @@ export const runKeys = {
 export const runQueries = {
   list: (api: Api, filters: ListRunsQuery) => queryOptions({
     queryKey: runKeys.list(filters),
-    queryFn: ({ signal }) => api<PageResult<RunDto>>("/runs", { query: filters, signal }),
+    queryFn: ({ signal }) => api<PageResult<RunListItemDto>>("/runs", { query: filters, signal }),
     placeholderData: keepPreviousData,
   }),
   detail: (api: Api, id: string) => queryOptions({
