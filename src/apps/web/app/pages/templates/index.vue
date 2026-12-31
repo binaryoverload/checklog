@@ -78,7 +78,7 @@ const tabItems = templateStatuses.map(s => ({ label: capitalize(s), value: s }))
 
 const itemsPerPage = 10
 
-const { data, isLoading } = useTemplatesQuery(() => ({ status: selectedTab.value, limit: itemsPerPage, page: page.value }))
+const { data, isLoading, isError } = useTemplatesQuery(() => ({ status: selectedTab.value, limit: itemsPerPage, page: page.value }))
 
 const templates = computed(() => data.value?.items ?? [])
 const total = computed(() => data.value?.total)
@@ -92,13 +92,23 @@ const total = computed(() => data.value?.total)
       :description="pageDescription"
       :links="pageLinks"
     />
-    <div class="w-max"><UTabs v-model="selectedTab" variant="pill" :items="tabItems" /></div>
+    <div class="w-max">
+      <UTabs
+        v-model="selectedTab"
+        variant="pill"
+        :items="tabItems"
+        :content="false"
+      />
+    </div>
 
+    <ErrorAlert v-if="isError" title="Couldn't load the templates" class="mt-4" />
     <UTable
+      v-else
       :ui="{ tr: 'data-[selectable=true]:cursor-pointer' }"
       :loading="isLoading"
       :data="templates"
       :columns="columns"
+      empty="No templates yet"
       @select="(_event, row) => navigateTo(`/templates/${row.original.id}`)"
     />
     <div v-if="(total ?? 0) > itemsPerPage" class="flex justify-center py-4">
