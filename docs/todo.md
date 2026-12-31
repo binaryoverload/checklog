@@ -140,7 +140,12 @@ Helpers the run routes share, each its own small pull request or part of the fir
 - [x] API: reassign a step, and complete the run when every step is resolved; completed and cancelled runs refuse step actions with `conflict` (person)
 - [x] API: cancel a run (person)
 - [x] API: add `canAct` to each step of a run, true when the caller may work on it (`canActOnStep`), so the run page knows when to show inputs, Complete and Skip (person)
-- [ ] UI: run list with the start column, run page with steps, fields, notes, skip and complete; the start time in the run's zone, due dates with the run's zone alongside when it differs, and times rendered on the client only (person)
+- [x] UI: read-only run page: status, template link, who started it, progress, and each step's state, assignee, due date, instructions, fields, notes and approval decisions, with times in the viewer's zone (person)
+- [ ] UI: complete and skip steps on the run page (person)
+- [ ] UI: fill in a step's fields on the run page (person)
+- [ ] UI: add notes, reassign steps and cancel the run on the run page (person)
+- [ ] UI: show the run's zone beside due dates on the run page when it differs from the viewer's (person)
+- [ ] UI: run list with scope and status filters, pages, and the start time in the run's zone (person)
 
 ### Approvals
 
