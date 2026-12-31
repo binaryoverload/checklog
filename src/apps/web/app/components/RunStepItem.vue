@@ -15,7 +15,6 @@ const overdue = computed(() =>
 
 <template>
   <div class="flex items-start gap-2">
-    <!-- TODO (person): the approval's status and decisions on approval steps -->
     <RunStepIcon :status="step.status" :blocked="step.blocked" :run-status="runStatus" />
     <div class="flex-1 min-w-0 mt-1">
       <p class="flex flex-wrap items-center gap-2 font-medium">
@@ -44,6 +43,12 @@ const overdue = computed(() =>
       />
 
       <RunFieldList v-if="step.fields.length > 0" :fields="step.fields" class="mt-3" />
+
+      <RunStepApproval
+        v-if="step.approval && (step.approval.status !== 'pending' || runStatus === 'in_progress')"
+        :approval="step.approval"
+        class="mt-3"
+      />
 
       <ul v-if="step.notes.length > 0" class="flex flex-col gap-2 mt-3 text-sm">
         <li v-for="note in step.notes" :key="note.id">
