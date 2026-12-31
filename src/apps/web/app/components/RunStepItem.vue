@@ -10,13 +10,11 @@ const props = defineProps<{
 }>()
 
 const overdue = computed(() =>
-  props.runStatus === "in_progress" && props.step.dueAt != null && new Date(props.step.dueAt) < new Date())
+  props.runStatus === "in_progress" && props.step.status === "pending" && props.step.dueAt != null && new Date(props.step.dueAt) < new Date())
 </script>
 
 <template>
   <div class="flex items-start gap-2">
-    <!-- TODO (person): the skip reason, or the step it's waiting for -->
-    <!-- TODO (person): instructions while the step can be worked on, then RunFieldList and the notes -->
     <!-- TODO (person): the approval's status and decisions on approval steps -->
     <RunStepIcon :status="step.status" :blocked="step.blocked" :run-status="runStatus" />
     <div class="flex-1 min-w-0 mt-1">
@@ -33,7 +31,28 @@ const overdue = computed(() =>
           <UIcon name="i-lucide-clock" /> {{ overdue ? "Overdue, was due" : "Due" }} <NuxtTime :datetime="step.dueAt" date-style="medium" time-style="short" />
         </span>
       </div>
+
+      <p v-if="step.skipReason" class="mt-2 text-sm whitespace-pre-line wrap-break-word">{{ step.skipReason }}</p>
+      <p v-else-if="step.blocked && step.status === 'pending' && runStatus === 'in_progress'" class="text-sm text-muted">
+        Waiting for step {{ waitingForStep }}
+      </p>
+
+      <MarkdownText
+        v-if="step.templateStep.instructions && step.status === 'pending' && !step.blocked && runStatus === 'in_progress'"
+        :source="step.templateStep.instructions"
+        class="mt-2 text-sm"
+      />
+
       <RunFieldList v-if="step.fields.length > 0" :fields="step.fields" class="mt-3" />
+
+      <ul v-if="step.notes.length > 0" class="flex flex-col gap-2 mt-3 text-sm">
+        <li v-for="note in step.notes" :key="note.id">
+          <p class="whitespace-pre-line wrap-break-word">{{ note.body }}</p>
+          <p class="text-muted">
+            <UserName :user-id="note.createdBy" /> on <NuxtTime :datetime="note.createdAt" date-style="medium" time-style="short" />
+          </p>
+        </li>
+      </ul>
     </div>
   </div>
 </template>

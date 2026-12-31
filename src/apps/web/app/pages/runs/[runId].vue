@@ -9,7 +9,12 @@ const id = route.params.runId as string
 
 const { data: run } = useRunQuery(id)
 
-// TODO (person): how many steps are resolved, and the halt step that blocked steps are waiting for
+const waitingForStep = computed(() => {
+  const halt = run.value?.steps.find(s => s.templateStep.isHalt && s.status === "pending")
+  return halt && halt.templateStep.position + 1
+})
+
+// TODO (person): how many steps are resolved
 // TODO (person): show ErrorAlert when the run can't be loaded, and a skeleton while it loads
 </script>
 
@@ -21,6 +26,7 @@ const { data: run } = useRunQuery(id)
         :key="step.id"
         :step="step"
         :run-status="run.status"
+        :waiting-for-step="waitingForStep"
       />
     </div>
     <!-- TODO (person): breadcrumb and header: name, RunStatusBadge, the template's name when the viewer can see it, and who started it and when -->
