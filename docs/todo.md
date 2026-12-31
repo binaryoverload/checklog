@@ -145,7 +145,7 @@ Helpers the run routes share, each its own small pull request or part of the fir
 - [ ] UI: fill in a step's fields on the run page (person)
 - [ ] UI: add notes, reassign steps and cancel the run on the run page (person)
 - [ ] UI: show the run's zone beside due dates on the run page when it differs from the viewer's (person)
-- [ ] UI: run list with scope and status filters, pages, and the start time in the run's zone (person)
+- [x] UI: run list with scope and status filters, pages, each run's template and progress, and the start time in the viewer's zone (person)
 
 ### Approvals
 
