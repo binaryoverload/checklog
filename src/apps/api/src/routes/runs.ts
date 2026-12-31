@@ -1,12 +1,12 @@
-import { and, count, eq, desc } from "drizzle-orm"
+import { and, count, eq, ne, desc } from "drizzle-orm"
 import { Router } from "express"
 
-import { assertTemplateAccessLevel, runScopeWhere, visibleRunsWhere } from "@/core/permissions.ts"
+import { assertTemplateAccessLevel, runScopeWhere, visibleRunsWhere, visibleTemplatesWhere } from "@/core/permissions.ts"
 import { db } from "@/db/index.ts"
-import { runs, templates, templateVersions } from "@/db/schema.ts"
+import { runs, runSteps, templates, templateVersions } from "@/db/schema.ts"
 import { HttpError } from "@/http/errors.ts"
 import { route } from "@/http/route.ts"
-import { toRunDto, toRunWithDetailsDto } from "@/mappers/runs.ts"
+import { toRunListItemDto, toRunWithDetailsDto } from "@/mappers/runs.ts"
 import { loadRunRows, lockRun, runStartIssues, startRun } from "@/services/runs.ts"
 import { toPageResult } from "@/util/pagination.ts"
 import { createRunBodySchema, listRunsQuerySchema } from "@checklog/shared/api"
@@ -21,8 +21,18 @@ runsRouter.get("/", route({ query: listRunsQuerySchema }, async ({ query, member
   const hasStatus = query.status ? eq(runs.status, query.status) : undefined
 
   const [rows, [counted]] = await Promise.all([
-    db.select({ run: runs, templateId: templateVersions.templateId }).from(runs)
+    db.select({
+      run: runs,
+      templateId: templateVersions.templateId,
+      templateName: templates.name,
+      stepCount: db.$count(runSteps, eq(runSteps.runId, runs.id)),
+      resolvedStepCount: db.$count(runSteps, and(eq(runSteps.runId, runs.id), ne(runSteps.status, "pending"))),
+    }).from(runs)
       .innerJoin(templateVersions, eq(templateVersions.id, runs.templateVersionId))
+      .leftJoin(templates, and(
+        eq(templates.id, templateVersions.templateId),
+        visibleTemplatesWhere({ member, organization }, "view"),
+      ))
       .where(and(visible, inScope, hasStatus))
       .orderBy(desc(runs.id))
       .limit(query.limit)
@@ -36,7 +46,7 @@ runsRouter.get("/", route({ query: listRunsQuerySchema }, async ({ query, member
       page: query.page,
       limit: query.limit,
       total: counted!.total,
-      map: row => toRunDto(row.run, row.templateId),
+      map: row => toRunListItemDto(row),
     },
   ))
 }))

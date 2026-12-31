@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest"
 
 import { db } from "@/db/index.ts"
-import type { PageResult, RunDto, RunWithDetailsDto } from "@checklog/shared/api"
+import type { PageResult, RunDto, RunListItemDto, RunWithDetailsDto } from "@checklog/shared/api"
 import { systemScheduleActor } from "@checklog/shared/auth"
 import { insertApprovalDecision, insertApprovalRequest } from "@test/support/approvals.ts"
 import {
@@ -527,6 +527,40 @@ describe("GET /api/runs", () => {
     expect(((await listRuns({ status: "completed" })).body as PageResult<RunDto>).items.map(run => run.id)).toEqual([completed.id])
     expect(((await listRuns()).body as PageResult<RunDto>).items.map(run => run.id).sort())
       .toEqual([inProgress.id, completed.id, cancelled.id].sort())
+  })
+
+  test("counts each run's steps, with completed and skipped ones as resolved", async () => {
+    const { organization } = await signedInMember("owner")
+    const { version, templateSteps } = await publishedTemplate(organization, [{}, { skippable: true }, {}])
+    const resolved = { completedAt: new Date(), completedBy: "user_someone_else" }
+    const started = await insertRun(version)
+    await insertRunStep(started, templateSteps[0]!, { status: "completed", ...resolved })
+    await insertRunStep(started, templateSteps[1]!, { status: "skipped", skipReason: "Not needed", ...resolved })
+    await insertRunStep(started, templateSteps[2]!)
+    const untouched = await insertRun(version)
+    for (const templateStep of templateSteps) await insertRunStep(untouched, templateStep)
+
+    const body = (await listRuns()).body as PageResult<RunListItemDto>
+
+    expect(body.items).toHaveLength(2)
+    expect(body.items.find(run => run.id === started.id)).toMatchObject({ stepCount: 3, resolvedStepCount: 2 })
+    expect(body.items.find(run => run.id === untouched.id)).toMatchObject({ stepCount: 3, resolvedStepCount: 0 })
+  })
+
+  test("names the template only when the member can view it", async () => {
+    const { organization, member } = await signedInMember("viewer")
+    const viewable = await publishedTemplate(organization, [{}])
+    await grant(db, viewable.template.id, { organization, memberId: member.id }, "view")
+    const viewableRun = await insertRun(viewable.version)
+    const hidden = await publishedTemplate(organization, [{}])
+    const assignedRun = await insertRun(hidden.version)
+    await insertRunStep(assignedRun, hidden.templateSteps[0]!, { assigneeType: "member", assigneeMemberId: member.id })
+
+    const body = (await listRuns()).body as PageResult<RunListItemDto>
+
+    expect(body.items).toHaveLength(2)
+    expect(body.items.find(run => run.id === viewableRun.id)).toMatchObject({ templateName: viewable.template.name })
+    expect(body.items.find(run => run.id === assignedRun.id)).toMatchObject({ templateName: null })
   })
 
   test("returns the requested page", async () => {

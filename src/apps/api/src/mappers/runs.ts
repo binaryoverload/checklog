@@ -3,7 +3,7 @@ import { groupBy, keyBy, sortBy } from "es-toolkit"
 import { toApprovalRequestDto } from "@/mappers/approvals.ts"
 import { toTemplateFieldDto, toTemplateStepDto } from "@/mappers/templates.ts"
 import type { ApprovalDecision, ApprovalRequest, Run, RunFieldValue, RunStep, StepNote, TemplateField, TemplateStep } from "@/util/types.ts"
-import type { RunDto, RunFieldWithValueDto, RunStepDto, RunStepWithDetailsDto, RunWithDetailsDto, StepNoteDto } from "@checklog/shared/api"
+import type { RunDto, RunFieldWithValueDto, RunListItemDto, RunStepDto, RunStepWithDetailsDto, RunWithDetailsDto, StepNoteDto } from "@checklog/shared/api"
 import { blockedStepIds, flatToAssignee } from "@checklog/shared/domain"
 
 // Everything a run's details are built from, loaded by the route
@@ -37,6 +37,12 @@ export function toRunDto(row: Run, templateId: string): RunDto {
     createdBy: row.createdBy,
     updatedAt: row.updatedAt.toISOString(),
   }
+}
+
+type RunListRow = { run: Run, templateId: string, templateName: string | null, stepCount: number, resolvedStepCount: number }
+
+export function toRunListItemDto({ run, templateId, ...rest }: RunListRow): RunListItemDto {
+  return { ...toRunDto(run, templateId), ...rest }
 }
 
 export function toRunWithDetailsDto(rows: RunRows): RunWithDetailsDto {

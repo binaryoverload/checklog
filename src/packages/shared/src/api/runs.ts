@@ -33,4 +33,11 @@ export type RunDto = {
   completedAt: string | null
 } & CreatedFields & UpdatedFields
 
+export type RunListItemDto = RunDto & {
+  // Null when the member can't view the template
+  templateName: string | null
+  stepCount: number
+  resolvedStepCount: number
+}
+
 export type RunWithDetailsDto = RunDto & { steps: RunStepWithDetailsDto[] }
