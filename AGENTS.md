@@ -50,6 +50,7 @@ The same principle applies to AI features in the product: product AI may suggest
 - **Comments:** only where the code isn't self-explanatory, or where it departs from the norm or a default for a reason. One or two concise sentences, describing the code as it is now: no history, past decisions or conversation context.
 - **Linting:** one ESLint config with Stylistic (`eslint.shared.js`); no Prettier. Run `pnpm lint` and `pnpm typecheck` before handing work back.
 - **Frontend:** Nuxt renders the UI only. No Nuxt server routes; all data goes through the Express API via TanStack Query (not `useFetch`).
+- **Keyboard use:** people should be able to work through Checklog quickly without a mouse. Every action works from the keyboard, and focus moves somewhere useful when a control disappears or a dialog closes. Keep the tab order in page order, with no positive `tabindex` values.
 - **Configuration:** environment variables only. Each app has its own `.env.example`; in development the API loads its `.env` with the `dotenv` package and Nuxt loads its own. Production never reads `.env` files.
 - **Commits:** single-line [Conventional Commits](https://www.conventionalcommits.org/), for example `feat(api): add run scheduling` or `chore: update renovate config`. Subject line only: no body and no trailers. Use a `!` after the type for breaking changes (`feat(api)!: ...`).
 - **To do:** [`docs/todo.md`](docs/todo.md) is the running list of work. Tick items off and add new ones as part of finishing a task.
