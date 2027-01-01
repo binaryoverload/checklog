@@ -8,18 +8,17 @@ const props = defineProps<{
   runStatus: RunStatus
 }>()
 
+defineEmits<{
+  resolved: []
+}>()
+
 const isApproval = computed(() => props.step.templateStep.kind === "approval")
 
-// The viewer can work on this step now
-const canAct = computed(() =>
-  props.runStatus === "in_progress"
-  && props.step.status === "pending"
-  && !props.step.blocked
-  && props.step.canAct)
+const canAct = computed(() => canActOnRunStep(props.runStatus, props.step))
 
 const canComplete = computed(() => canAct.value && !isApproval.value)
 const canSkip = computed(() => canComplete.value && props.step.templateStep.skippable)
-const canDecide = computed(() => canAct.value && isApproval.value && props.step.approval != null)
+const canDecide = computed(() => canAct.value && isApproval.value)
 
 const { mutate: completeStep, isPending: completing } = useCompleteStepMutation()
 const { mutate: decideApproval, isPending: deciding } = useDecideApprovalMutation()
@@ -30,7 +29,12 @@ const rejectModalOpen = ref(false)
 </script>
 
 <template>
-  <RunStepSkipModal :step="step" :open="skipStepModalOpen" @close="skipStepModalOpen = false" />
+  <RunStepSkipModal
+    :step="step"
+    :open="skipStepModalOpen"
+    @close="skipStepModalOpen = false"
+    @skipped="$emit('resolved')"
+  />
   <RunStepRejectModal
     v-if="step.approval"
     :step="step"
@@ -46,7 +50,7 @@ const rejectModalOpen = ref(false)
       color="primary"
       icon="i-lucide-check"
       :loading="completing"
-      @click="completeStep({ runId: step.runId, stepId: step.id })"
+      @click="completeStep({ runId: step.runId, stepId: step.id }, { onSuccess: () => $emit('resolved') })"
     >
       Complete
     </UButton>
@@ -68,7 +72,7 @@ const rejectModalOpen = ref(false)
       color="success"
       icon="i-lucide-check"
       :loading="deciding"
-      @click="decideApproval({ runId: step.runId, approvalId: step.approval.id, body: { decision: 'approved' } })"
+      @click="decideApproval({ runId: step.runId, approvalId: step.approval.id, body: { decision: 'approved' } }, { onSuccess: () => $emit('resolved') })"
     >
       Approve
     </UButton>

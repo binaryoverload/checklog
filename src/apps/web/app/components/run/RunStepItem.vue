@@ -9,16 +9,31 @@ const props = defineProps<{
   waitingForStep?: number
 }>()
 
+defineEmits<{
+  resolved: []
+}>()
+
+const row = useTemplateRef("row")
+const titleId = useId()
+
+defineExpose({ focus: () => row.value?.focus({ focusVisible: true }) })
+
 const overdue = computed(() =>
   props.runStatus === "in_progress" && props.step.status === "pending" && props.step.dueAt != null && new Date(props.step.dueAt) < new Date())
 </script>
 
 <template>
-  <div class="flex items-start gap-2">
+  <div
+    ref="row"
+    role="group"
+    tabindex="-1"
+    :aria-labelledby="titleId"
+    class="flex items-start gap-2 -m-3 p-3 rounded-sm scroll-my-4 outline-hidden focus-visible:bg-primary/10 focus-visible:shadow-[inset_3px_0_0_var(--ui-primary)]"
+  >
     <RunStepIcon :status="step.status" :blocked="step.blocked" :run-status="runStatus" />
     <div class="flex-1 min-w-0 mt-1">
       <p class="flex flex-wrap items-center gap-2 font-medium">
-        <span>{{ step.templateStep.position + 1 }}. {{ step.templateStep.title }}</span>
+        <span :id="titleId">{{ step.templateStep.position + 1 }}. {{ step.templateStep.title }}</span>
         <StepBadges :step="step.templateStep" />
       </p>
       <p v-if="step.completedBy && step.completedAt" class="text-sm text-muted">
@@ -49,7 +64,7 @@ const overdue = computed(() =>
         :approval="step.approval"
         class="mt-3"
       />
-      <RunStepActions :step="step" :run-status="runStatus" />
+      <RunStepActions :step="step" :run-status="runStatus" @resolved="$emit('resolved')" />
 
       <ul v-if="step.notes.length > 0" class="flex flex-col gap-2 mt-3 text-sm">
         <li v-for="note in step.notes" :key="note.id">

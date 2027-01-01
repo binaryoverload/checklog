@@ -143,7 +143,7 @@ Helpers the run routes share, each its own small pull request or part of the fir
 - [x] UI: read-only run page: status, template link, who started it, progress, and each step's state, assignee, due date, instructions, fields, notes and approval decisions, with times in the viewer's zone (person)
 - [x] UI: complete and skip steps on the run page, with a reason for skipping, shown only when the step is pending, not blocked and has `canAct`; refresh the run list's progress afterwards (person)
 - [ ] UI: keyboard use on the run page, once its step actions are in (person)
-  - [ ] After completing, skipping or approving a step, move focus to the title of the next step the viewer can act on, or to the run's title when there isn't one
+  - [x] After completing, skipping or approving a step, move focus to the next step the viewer can act on, looking further down the run first and then from the top; leave it alone when there isn't one
   - [ ] Return focus to the button when completing or approving is refused
   - [ ] Ctrl+Enter submits the skip and reject dialogs
   - [ ] Shortcuts for moving between steps, once fields can be filled in

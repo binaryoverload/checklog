@@ -10,7 +10,7 @@ const props = defineProps<{
   open: boolean
 }>()
 
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: [], skipped: [] }>()
 
 const form = useTemplateRef("form")
 const { state, reset } = useFormState(() => ({
@@ -19,6 +19,8 @@ const { state, reset } = useFormState(() => ({
 
 const { mutate: skipStep, isPending } = useSkipStepMutation()
 
+let skipSuccess = false
+
 function onSubmit(event: FormSubmitEvent<SkipStepBody>) {
   skipStep({
     ...event.data,
@@ -26,6 +28,7 @@ function onSubmit(event: FormSubmitEvent<SkipStepBody>) {
     stepId: props.step.id,
   }, {
     onSuccess: () => {
+      skipSuccess = true
       close()
     },
   })
@@ -37,6 +40,14 @@ function close() {
   emit("close")
 }
 
+function afterModalClose() {
+  // We do this after the modal has closed so focus can be restored properly
+  if (skipSuccess) {
+    skipSuccess = false
+    emit("skipped")
+  }
+}
+
 </script>
 
 <template>
@@ -45,6 +56,7 @@ function close() {
     :title="`Skip step ${step.templateStep.position + 1}?`"
     :description="step.templateStep.title"
     @update:open="close"
+    @after:leave="afterModalClose"
   >
     <template #body>
       <UForm

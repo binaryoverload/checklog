@@ -22,7 +22,7 @@ export default defineAppConfig({
     },
     button: {
       slots: {
-        base: "cursor-pointer",
+        base: "cursor-pointer outline-offset-2 focus-visible:outline-inverted",
       },
       defaultVariants: {
         variant: "soft",

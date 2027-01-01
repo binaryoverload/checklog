@@ -16,6 +16,27 @@ const waitingForStep = computed(() => {
 })
 
 const resolvedSteps = computed(() => run.value?.steps.filter(s => s.status !== "pending").length ?? 0)
+
+interface StepItem { focus: () => void }
+
+const stepItems = new Map<string, StepItem>()
+
+function setStepItem(stepId: string, item: unknown) {
+  if (item) stepItems.set(stepId, item as StepItem)
+  else stepItems.delete(stepId)
+}
+
+async function onStepResolved(stepId: string) {
+  await nextTick()
+  if (!run.value) return
+  const { status, steps } = run.value
+  const index = steps.findIndex(s => s.id === stepId)
+  // Steps further down the run first, then back to the top
+  const nextStep = [...steps.slice(index + 1), ...steps.slice(0, index)]
+    .find(s => canActOnRunStep(status, s))
+
+  if (nextStep) stepItems.get(nextStep.id)?.focus()
+}
 </script>
 
 <template>
@@ -47,9 +68,11 @@ const resolvedSteps = computed(() => run.value?.steps.filter(s => s.status !== "
       <RunStepItem
         v-for="step in run.steps"
         :key="step.id"
+        :ref="item => setStepItem(step.id, item)"
         :step="step"
         :run-status="run.status"
         :waiting-for-step="waitingForStep"
+        @resolved="onStepResolved(step.id)"
       />
     </div>
     <!-- TODO (person): fill in fields, complete, skip, add notes, reassign, cancel, and approve or reject -->
