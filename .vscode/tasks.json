@@ -2,12 +2,22 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "DB Migrate Dev",
+      "type": "shell",
+      "command": "pnpm --filter @checklog/api db:migrate:dev",
+      "isBackground": false,
+      "problemMatcher": [],
+    },
+    {
       "label": "API",
       "type": "shell",
       "command": "pnpm --filter @checklog/api dev",
       "isBackground": true,
       "problemMatcher": [],
-      "presentation": { "group": "dev", "panel": "dedicated" }
+      "presentation": {
+        "group": "dev",
+        "panel": "dedicated"
+      }
     },
     {
       "label": "Worker",
@@ -15,7 +25,10 @@
       "command": "pnpm --filter @checklog/api dev:worker",
       "isBackground": true,
       "problemMatcher": [],
-      "presentation": { "group": "dev", "panel": "dedicated" }
+      "presentation": {
+        "group": "dev",
+        "panel": "dedicated"
+      }
     },
     {
       "label": "Web",
@@ -23,18 +36,31 @@
       "command": "pnpm --filter @checklog/web dev",
       "isBackground": true,
       "problemMatcher": [],
-      "presentation": { "group": "dev", "panel": "dedicated" }
+      "presentation": {
+        "group": "dev",
+        "panel": "dedicated"
+      }
     },
     {
       "label": "API and web",
-      "dependsOn": ["API", "Web"],
+      "dependsOn": [
+        "API",
+        "Web"
+      ],
       "problemMatcher": []
     },
     {
       "label": "Everything",
-      "dependsOn": ["API", "Worker", "Web"],
+      "dependsOn": [
+        "API",
+        "Worker",
+        "Web"
+      ],
       "problemMatcher": [],
-      "group": { "kind": "build", "isDefault": true }
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
     }
   ]
 }
