@@ -27,5 +27,5 @@ const contentClasses = [
 
 <template>
   <!-- eslint-disable-next-line vue/no-v-html -- micromark escapes dangerous HTML -->
-  <div :class="contentClasses" v-html="html"/>
+  <div :class="contentClasses" v-html="html" />
 </template>
