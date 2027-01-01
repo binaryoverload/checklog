@@ -85,6 +85,83 @@ const serverCheckSteps: SeedStep[] = [
   },
 ]
 
+// The admin's steps are spread out, with other people's in between
+const openingCheckSteps: SeedStep[] = [
+  { title: "Turn off the alarm", assignee: { role: "admin" } },
+  { title: "Walk round the building", assignee: { group: "Maintenance" } },
+  { title: "Turn on the lights and heating", assignee: { group: "Maintenance" } },
+  { title: "Check the fire exits are clear", instructions: "Open each one fully, and move anything stored in front of it.", assignee: { role: "admin" } },
+  { title: "Check the fridges", assignee: { group: "Kitchen" } },
+  { title: "Restock the counter", skippable: true, assignee: { group: "Kitchen" } },
+  { title: "Confirm the building is safe to open", isHalt: true, assignee: { role: "admin" } },
+  { title: "Count the till floats", assignee: { member: "editor" } },
+  { title: "Test the card machines", skippable: true, assignee: { member: "editor" } },
+  { title: "Put the signs out", skippable: true },
+  { title: "Brief the team", assignee: { role: "admin" } },
+  { title: "Approve opening", kind: "approval", isHalt: true, assignee: { member: "admin" } },
+]
+
+const siteInspectionSteps: SeedStep[] = [
+  { title: "Tell reception the inspection is starting", assignee: { role: "admin" } },
+  {
+    title: "Check the boundary fence and gates",
+    assignee: { group: "Maintenance" },
+    dueOffset: "PT4H",
+    fields: [{ key: "fence_notes", label: "Repairs needed", required: false, options: { type: "text", multiLine: true, maxLength: 1000 } }],
+  },
+  { title: "Test the gate intercom", skippable: true, assignee: { group: "Maintenance" } },
+  { title: "Inspect the car park surface", assignee: { member: "editor" } },
+  { title: "Check the outside lights", assignee: { group: "Maintenance" } },
+  {
+    title: "Check the roof and gutters",
+    instructions: "From the ground only. Look for:\n\n- Slipped or missing tiles\n- Blocked gutters\n- Loose flashing",
+    assignee: { group: "Maintenance" },
+    dueOffset: "P1D",
+  },
+  { title: "Review the outside findings", kind: "approval", isHalt: true, assignee: { member: "admin" } },
+  {
+    title: "Test the emergency lighting",
+    assignee: { role: "admin" },
+    fields: [{ key: "emergency_lighting_minutes", label: "How long it stayed on", required: false, options: { type: "number", min: 0, decimalPlaces: 0, unit: "minutes" } }],
+  },
+  {
+    title: "Check the fire extinguishers",
+    assignee: { group: "Maintenance" },
+    dueOffset: "P1D",
+    fields: [
+      { key: "extinguishers_checked", label: "Extinguishers checked", options: { type: "number", min: 0, decimalPlaces: 0 } },
+      { key: "next_service_due", label: "Earliest service due", options: { type: "date", dateType: "date", allowFuture: true } },
+    ],
+  },
+  { title: "Check the fire doors close on their own", assignee: { role: "editor" } },
+  { title: "Walk the escape routes", assignee: { role: "admin" } },
+  { title: "Flush taps that are rarely used", skippable: true, assignee: { group: "Maintenance" } },
+  {
+    title: "Record the hot water temperature",
+    assignee: { group: "Kitchen" },
+    fields: [{ key: "hot_water_temp", label: "Hot water", options: { type: "number", min: 0, max: 100, decimalPlaces: 1, unit: "°C" } }],
+  },
+  { title: "Clean the kitchen extractor filters", assignee: { group: "Kitchen" } },
+  { title: "Ride the lift to every floor", skippable: true, assignee: { member: "owner" } },
+  {
+    title: "Check every shelf, rack and cupboard in the store room is fixed to the wall and isn't carrying more than the weight on its label",
+    assignee: { member: "editor" },
+  },
+  { title: "Isolate the power to the plant room", isHalt: true, assignee: { role: "admin" }, instructions: "**Lock the switch off** and keep the key until the power is restored." },
+  { title: "Inspect the boiler", assignee: { group: "Maintenance" } },
+  { title: "Check the electrical panels", assignee: { member: "editor" } },
+  { title: "Restore the power to the plant room", isHalt: true, assignee: { role: "admin" } },
+  { title: "Photograph any new damage", skippable: true },
+  {
+    title: "Raise a job for each defect",
+    assignee: { member: "editor" },
+    dueOffset: "P3D",
+    fields: [{ key: "job_numbers", label: "Job numbers", required: false, options: { type: "text", multiLine: true } }],
+  },
+  { title: "Update the asset register" },
+  { title: "Sign off the inspection", kind: "approval", isHalt: true, assignee: { member: "admin" }, dueOffset: "P5D" },
+]
+
 export const templateDefinitions: SeedTemplate[] = [
   {
     name: "Weekly server checks",
@@ -266,6 +343,25 @@ export const templateDefinitions: SeedTemplate[] = [
       },
     ],
     access: [{ to: { member: "editor" }, level: "run" }],
+  },
+  {
+    name: "Opening checks",
+    description: "Before the doors open each morning",
+    versions: [{ status: "published", steps: openingCheckSteps }],
+    access: [
+      { to: { member: "editor" }, level: "run" },
+      { to: { member: "viewer" }, level: "run" },
+    ],
+  },
+  {
+    // Long enough to scroll
+    name: "Monthly site inspection",
+    description: "The grounds, fire safety, kitchen and plant room",
+    versions: [{ status: "published", steps: siteInspectionSteps }],
+    access: [
+      { to: { member: "editor" }, level: "run" },
+      { to: { member: "viewer" }, level: "view" },
+    ],
   },
   {
     name: "New starter onboarding",
