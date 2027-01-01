@@ -1,6 +1,7 @@
 import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/vue-query"
+import type { QueryClient } from "@tanstack/vue-query"
 
-import type { CreateRunBody, ListRunsQuery, PageResult, RunListItemDto, RunWithDetailsDto } from "@checklog/shared/api"
+import type { ApprovalDecisionBody, CreateRunBody, ListRunsQuery, PageResult, RunListItemDto, RunWithDetailsDto } from "@checklog/shared/api"
 
 type Api = ReturnType<typeof useApi>
 
@@ -46,5 +47,50 @@ export function useStartRunMutation() {
       queryClient.setQueryData(runKeys.detail(run.id), run)
       return queryClient.invalidateQueries({ queryKey: runKeys.lists() })
     },
+  })
+}
+
+// Step actions return the whole run. A refetch already under way could still hold the old one, so it's cancelled first
+async function storeUpdatedRun(queryClient: QueryClient, run: RunWithDetailsDto) {
+  await queryClient.cancelQueries({ queryKey: runKeys.detail(run.id) })
+  queryClient.setQueryData(runKeys.detail(run.id), run)
+  await queryClient.invalidateQueries({ queryKey: runKeys.lists() })
+}
+
+// A refusal usually means the run has changed since it was loaded, such as someone else completing the step
+async function refreshRefusedRun(queryClient: QueryClient, error: Error, runId: string) {
+  if (error instanceof ApiError) await queryClient.invalidateQueries({ queryKey: runKeys.detail(runId) })
+}
+
+export function useCompleteStepMutation() {
+  const api = useApi()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (params: { runId: string, stepId: string }) =>
+      api<RunWithDetailsDto>(`/runs/${params.runId}/steps/${params.stepId}/complete`, { method: "POST" }),
+    onSuccess: run => storeUpdatedRun(queryClient, run),
+    onError: (error, { runId }) => refreshRefusedRun(queryClient, error, runId),
+  })
+}
+
+export function useSkipStepMutation() {
+  const api = useApi()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ runId, stepId, reason }: { runId: string, stepId: string, reason: string }) =>
+      api<RunWithDetailsDto>(`/runs/${runId}/steps/${stepId}/skip`, { method: "POST", body: { reason } }),
+    onSuccess: run => storeUpdatedRun(queryClient, run),
+    onError: (error, { runId }) => refreshRefusedRun(queryClient, error, runId),
+  })
+}
+
+export function useDecideApprovalMutation() {
+  const api = useApi()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ approvalId, body }: { runId: string, approvalId: string, body: ApprovalDecisionBody }) =>
+      api<RunWithDetailsDto>(`/approvals/${approvalId}/decisions`, { method: "POST", body }),
+    onSuccess: run => storeUpdatedRun(queryClient, run),
+    onError: (error, { runId }) => refreshRefusedRun(queryClient, error, runId),
   })
 }

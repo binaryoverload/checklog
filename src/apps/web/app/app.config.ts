@@ -21,6 +21,9 @@ export default defineAppConfig({
       },
     },
     button: {
+      slots: {
+        base: "cursor-pointer",
+      },
       defaultVariants: {
         variant: "soft",
       },

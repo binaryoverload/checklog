@@ -141,7 +141,7 @@ Helpers the run routes share, each its own small pull request or part of the fir
 - [x] API: cancel a run (person)
 - [x] API: add `canAct` to each step of a run, true when the caller may work on it (`canActOnStep`), so the run page knows when to show inputs, Complete and Skip (person)
 - [x] UI: read-only run page: status, template link, who started it, progress, and each step's state, assignee, due date, instructions, fields, notes and approval decisions, with times in the viewer's zone (person)
-- [ ] UI: complete and skip steps on the run page, with a reason for skipping, shown only when the step is pending, not blocked and has `canAct`; refresh the run list's progress afterwards (person)
+- [x] UI: complete and skip steps on the run page, with a reason for skipping, shown only when the step is pending, not blocked and has `canAct`; refresh the run list's progress afterwards (person)
 - [ ] UI: keyboard use on the run page, once its step actions are in (person)
   - [ ] After completing, skipping or approving a step, move focus to the title of the next step the viewer can act on, or to the run's title when there isn't one
   - [ ] Return focus to the button when completing or approving is refused
@@ -158,7 +158,8 @@ Helpers the run routes share, each its own small pull request or part of the fir
 - [x] API: approve or reject, with a comment required on rejection; the request's status follows the latest decision, a rejection keeps the step open and an approval resolves it (person)
 - [x] API: include each approval step's request and its decisions on the run step DTO, so the run page has the request ID to decide on (person)
 - [x] API: list approval requests on steps the member can decide, with `status=pending` (the default: pending and rejected, on in-progress runs) or `status=all` (every request, approved ones and those on completed or cancelled runs included) and `order=asc` or `desc` by creation (person)
-- [ ] UI: "awaiting my approval" list and the approve or reject dialog (person)
+- [x] UI: approve or reject an approval step on the run page, with a dialog for the rejection comment (person)
+- [ ] UI: "awaiting my approval" list (person)
 
 ### Schedules
 

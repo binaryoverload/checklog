@@ -49,6 +49,7 @@ const overdue = computed(() =>
         :approval="step.approval"
         class="mt-3"
       />
+      <RunStepActions :step="step" :run-status="runStatus" />
 
       <ul v-if="step.notes.length > 0" class="flex flex-col gap-2 mt-3 text-sm">
         <li v-for="note in step.notes" :key="note.id">

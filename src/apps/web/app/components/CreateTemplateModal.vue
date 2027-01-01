@@ -17,11 +17,11 @@ const { state, reset } = useFormState(() => ({
   description: undefined as string | undefined,
 }))
 
-const createTemplate = useCreateTemplateMutation()
+const { mutate: createTemplate, isPending } = useCreateTemplateMutation()
 
 const toast = useToast()
 function onSubmit(event: FormSubmitEvent<CreateTemplateBody>) {
-  createTemplate.mutate(event.data, {
+  createTemplate(event.data, {
     onSuccess: (template) => {
       toast.add({ title: "Created template " + event.data.name })
       close()
@@ -81,7 +81,7 @@ function close() {
           type="submit"
           form="create-template"
           label="Create template"
-          :loading="createTemplate.isPending.value"
+          :loading="isPending"
         />
       </div>
     </template>
