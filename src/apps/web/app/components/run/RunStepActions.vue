@@ -20,12 +20,22 @@ const canComplete = computed(() => canAct.value && !isApproval.value)
 const canSkip = computed(() => canComplete.value && props.step.templateStep.skippable)
 const canDecide = computed(() => canAct.value && isApproval.value)
 
-const { mutate: completeStep, isPending: completing } = useCompleteStepMutation()
-const { mutate: decideApproval, isPending: deciding } = useDecideApprovalMutation()
+const { mutate: completeStep, isPending: completing, isError: completeRefused } = useCompleteStepMutation()
+const { mutate: decideApproval, isPending: deciding, isError: decideRefused } = useDecideApprovalMutation()
 
 const skipStepModalOpen = ref(false)
 const rejectModalOpen = ref(false)
 
+const completeButton = useTemplateRef("completeButton")
+const approveButton = useTemplateRef("approveButton")
+
+// The buttons lose focus while loading disables them, so give it back once a refusal enables them again
+watch(completeRefused, (refused) => {
+  if (refused) completeButton.value?.$el?.focus()
+}, { flush: "post" })
+watch(decideRefused, (refused) => {
+  if (refused) approveButton.value?.$el?.focus()
+}, { flush: "post" })
 </script>
 
 <template>
@@ -45,6 +55,7 @@ const rejectModalOpen = ref(false)
   <div v-if="canComplete || canDecide" class="flex gap-2 mt-3">
     <UButton
       v-if="canComplete"
+      ref="completeButton"
       class="flex-1 sm:flex-none justify-center"
       variant="solid"
       color="primary"
@@ -67,6 +78,7 @@ const rejectModalOpen = ref(false)
     </UButton>
     <UButton
       v-if="canDecide && step.approval"
+      ref="approveButton"
       class="flex-1 sm:flex-none justify-center"
       variant="solid"
       color="success"
