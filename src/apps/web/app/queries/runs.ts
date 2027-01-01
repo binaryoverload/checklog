@@ -2,6 +2,7 @@ import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient }
 import type { QueryClient } from "@tanstack/vue-query"
 
 import type { ApprovalDecisionBody, CreateRunBody, ListRunsQuery, PageResult, RunListItemDto, RunWithDetailsDto } from "@checklog/shared/api"
+import type { FieldValue } from "@checklog/shared/domain"
 
 type Api = ReturnType<typeof useApi>
 
@@ -51,15 +52,34 @@ export function useStartRunMutation() {
 }
 
 // Step actions return the whole run. A refetch already under way could still hold the old one, so it's cancelled first
-async function storeUpdatedRun(queryClient: QueryClient, run: RunWithDetailsDto) {
+async function setRunDetail(queryClient: QueryClient, run: RunWithDetailsDto) {
   await queryClient.cancelQueries({ queryKey: runKeys.detail(run.id) })
   queryClient.setQueryData(runKeys.detail(run.id), run)
+}
+
+async function storeUpdatedRun(queryClient: QueryClient, run: RunWithDetailsDto) {
+  await setRunDetail(queryClient, run)
   await queryClient.invalidateQueries({ queryKey: runKeys.lists() })
 }
 
 // A refusal usually means the run has changed since it was loaded, such as someone else completing the step
 async function refreshRefusedRun(queryClient: QueryClient, error: Error, runId: string) {
   if (error instanceof ApiError) await queryClient.invalidateQueries({ queryKey: runKeys.detail(runId) })
+}
+
+// Saves only the fields in `values`, by key; a null value clears its field
+export function useSaveStepValuesMutation(runId: MaybeRefOrGetter<string>) {
+  const api = useApi()
+  const queryClient = useQueryClient()
+  return useMutation(computed(() => ({
+    // Saves to a run go one at a time, so an older response can't replace a newer one in the cache
+    scope: { id: `run-values-${toValue(runId)}` },
+    mutationFn: ({ stepId, values }: { stepId: string, values: Record<string, FieldValue | null> }) =>
+      api<RunWithDetailsDto>(`/runs/${toValue(runId)}/steps/${stepId}/values`, { method: "PUT", body: { values } }),
+    // The run lists don't show field values, so they aren't refreshed
+    onSuccess: (run: RunWithDetailsDto) => setRunDetail(queryClient, run),
+    onError: (error: ApiError) => refreshRefusedRun(queryClient, error, toValue(runId)),
+  })))
 }
 
 export function useCompleteStepMutation() {
