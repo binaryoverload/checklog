@@ -95,7 +95,7 @@ const links = computed(() => compact<ButtonProps | undefined>([
               variant="outline"
               size="lg"
             />
-            <VersionTags :template="template" size="lg" />
+            <TemplateVersionTags :template="template" size="lg" />
             <TemplateAccessLevelBadge :access-level="template.accessLevel" size="lg" />
           </span>
         </span>

@@ -76,7 +76,7 @@ UI screens are written by a person under the [AI use policy](../AGENTS.md); agen
 - [ ] Members: list, invite by email, change role, remove; accept-invitation page (person)
 - [ ] Groups: create, rename, delete, add and remove members (person)
 - [x] `useConfirm()` composable over `useOverlay` with a shared confirm modal, resolving `true` or `false`, for archiving, deleting and leaving with unsaved changes (person)
-- [ ] Switching organization: invalidate the session and organization queries and reset the rest, rather than `resetQueries()` on everything, which briefly shows `SelectOrganizationScreen` (person)
+- [ ] Switching organization: invalidate the session and organization queries and reset the rest, rather than `resetQueries()` on everything, which briefly shows `AppSelectOrganizationScreen` (person)
 - [x] Template list: numbered pages with `UPagination` and a plain query with `keepPreviousData`, and say "1 template" for a single template (person)
 
 ### Templates

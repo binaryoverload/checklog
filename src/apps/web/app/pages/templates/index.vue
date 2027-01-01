@@ -8,7 +8,7 @@ import { useTemplatesQuery } from "~/queries/templates.ts"
 
 definePageMeta({ title: "Templates" })
 
-const VersionTags = resolveComponent("VersionTags")
+const TemplateVersionTags = resolveComponent("TemplateVersionTags")
 const TemplateAccessLevelBadge = resolveComponent("TemplateAccessLevelBadge")
 const UserDisplay = resolveComponent("UserDisplay")
 const NuxtLink = resolveComponent("NuxtLink")
@@ -28,7 +28,7 @@ const columns: TableColumn<TemplateListItemDto>[] = [
   {
     header: "Version",
     cell: ({ row }) => {
-      return h(VersionTags, { template: row.original })
+      return h(TemplateVersionTags, { template: row.original })
     },
   },
   {
@@ -86,7 +86,7 @@ const total = computed(() => data.value?.total)
 
 <template>
   <div>
-    <CreateTemplateModal :open="createModalOpen" @close="createModalOpen = false" />
+    <TemplateCreateModal :open="createModalOpen" @close="createModalOpen = false" />
     <UPageHeader
       title="Templates"
       :description="pageDescription"

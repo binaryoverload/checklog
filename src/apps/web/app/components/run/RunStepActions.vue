@@ -30,8 +30,8 @@ const rejectModalOpen = ref(false)
 </script>
 
 <template>
-  <SkipStepModal :step="step" :open="skipStepModalOpen" @close="skipStepModalOpen = false" />
-  <RejectStepModal
+  <RunStepSkipModal :step="step" :open="skipStepModalOpen" @close="skipStepModalOpen = false" />
+  <RunStepRejectModal
     v-if="step.approval"
     :step="step"
     :approval-id="step.approval.id"

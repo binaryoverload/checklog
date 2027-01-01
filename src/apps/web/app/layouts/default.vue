@@ -69,7 +69,7 @@ useHead(computed(() => ({
       </template>
 
       <template #body>
-        <SelectOrganizationScreen v-if="!activeOrganization?.id && route.meta.organization !== 'none'" />
+        <AppSelectOrganizationScreen v-if="!activeOrganization?.id && route.meta.organization !== 'none'" />
         <slot v-else />
       </template>
     </UDashboardPanel>
