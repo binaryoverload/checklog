@@ -39,6 +39,11 @@ function close() {
   emit("close")
 }
 
+function keyboardSubmit() {
+  if (isPending.value) return
+  form.value?.submit()
+}
+
 </script>
 
 <template>
@@ -70,6 +75,8 @@ function close() {
             autoresize
             :rows="3"
             class="w-full"
+            @keydown.ctrl.enter="keyboardSubmit"
+            @keydown.meta.enter="keyboardSubmit"
           />
         </UFormField>
       </UForm>
@@ -89,8 +96,13 @@ function close() {
           color="error"
           form="reject-step"
           label="Reject"
+          aria-keyshortcuts="Control+Enter Meta+Enter"
           :loading="isPending"
-        />
+        >
+          <template #trailing>
+            <SubmitShortcut />
+          </template>
+        </UButton>
       </div>
     </template>
   </UModal>
