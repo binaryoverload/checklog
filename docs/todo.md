@@ -141,9 +141,9 @@ Helpers the run routes share, each its own small pull request or part of the fir
 - [x] API: cancel a run (person)
 - [x] API: add `canAct` to each step of a run, true when the caller may work on it (`canActOnStep`), so the run page knows when to show inputs, Complete and Skip (person)
 - [x] UI: read-only run page: status, template link, who started it, progress, and each step's state, assignee, due date, instructions, fields, notes and approval decisions, with times in the viewer's zone (person)
-- [ ] UI: complete and skip steps on the run page (person)
-- [ ] UI: fill in a step's fields on the run page (person)
-- [ ] UI: add notes, reassign steps and cancel the run on the run page (person)
+- [ ] UI: complete and skip steps on the run page, with a reason for skipping, shown only when the step is pending, not blocked and has `canAct`; refresh the run list's progress afterwards (person)
+- [ ] UI: fill in a step's fields on the run page, in place of the read-only values when the viewer can act on the step (person)
+- [ ] UI: add notes (anyone who can see the run), reassign steps (edit access to the template) and cancel the run (run access) on the run page (person)
 - [ ] UI: show the run's zone beside due dates on the run page when it differs from the viewer's (person)
 - [x] UI: run list with scope and status filters, pages, each run's template and progress, and the start time in the viewer's zone (person)
 
