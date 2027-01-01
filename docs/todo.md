@@ -27,7 +27,7 @@ Each item is marked with who does it under the [AI use policy](../AGENTS.md): **
 
 Getting the template-to-run loop working end to end, with personal organizations only at first. Each sub-item should be roughly one pull request.
 
-UI screens are written by a person under the [AI use policy](../AGENTS.md); agents may only set up the app shell and other UI boilerplate.
+UI screens are written by a person under the [AI use policy](../AGENTS.md); agents may only set up the app shell and other UI boilerplate, and write the query modules.
 
 **Keep audit easy to add later:** do each write in a single database transaction, passed down to wherever the change happens, so `recordAudit` can be added inside it without restructuring.
 

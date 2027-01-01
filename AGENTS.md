@@ -10,6 +10,7 @@ These rules apply to every AI coding agent working in this repository, and to th
 - Write config and CI (Docker, pipelines, linting, tooling), and apply fixes to them directly
 - Make behaviour-neutral refactors (renames, moving files, updating imports) when tests still pass
 - Write tests, with a person reviewing every test before merge
+- Write the web app's query modules (`app/queries/`) in full: query keys, queries, mutations and their cache updates, with a person reviewing them
 - Write docs and READMEs
 - Plan work: phases, next steps, drafting issues
 - Review PRs, but a person writes and posts the review comments
@@ -17,10 +18,20 @@ These rules apply to every AI coding agent working in this repository, and to th
 ## What agents may not do
 
 - **Write core logic.** Business logic, the data model and API behaviour are written by a person. This already covers auth, the audit log and migrations, so there are no extra no-go areas.
-- **Build UI screens.** Pages and the components that make up a feature's UI are written by a person. Agents may set up the app shell: installing dependencies and modules, and scaffolding files (config, plugins, composables, layouts, type declarations) with a `TODO` where the logic goes. The logic inside them, such as request headers, formatting helpers, layout and navigation, is written by a person.
-- **Apply fixes to application code.** An agent explains the fix or shows a diff, and a person applies it.
+- **Build UI screens.** Pages and the components that make up a feature's UI are written by a person. Agents may set up the app shell: installing dependencies and modules, and scaffolding files (config, plugins, composables, layouts, type declarations) with a `TODO` where the logic goes. Apart from the query modules, the logic inside them, such as request headers, formatting helpers, layout and navigation, is written by a person.
+- **Apply fixes to application code**, apart from the query modules. An agent explains the fix or shows a diff, and a person applies it.
 
 When a task would cross these lines, stop and say so. Leave a `TODO` marking where the person's code goes instead of writing it.
+
+## Helping with the frontend
+
+A person writes the pages and components. Agents help them decide what to build, then check the result:
+
+1. **Before building, start with a mock and a description, not code.** Show a simple mock of the layout, including how it changes on a narrow window. Describe the structure in words: the component tree, what each component is responsible for, its props and events, and where its data comes from. Name the existing components and Nuxt UI components to reuse, the states to cover (loading, empty, error, no access), and the decisions left to the person.
+2. **While building, explain before showing code.** Point to an existing pattern in the repository or the Nuxt UI docs. Give a short snippet when the person asks for one or is stuck on a specific part, and a whole component only when they ask for it.
+3. **After building, review the diff and check it in the browser** with the seeded accounts: each access level that matters, narrow windows, keyboard use, accessible names and console errors. Put bugs first, and label matters of taste as such.
+
+Mocks are for discussion: keep them out of the repository, and don't turn them into page or component files. In query modules, raise any cache behaviour that involves a real choice, such as optimistic updates, before writing it.
 
 ## Disclosure and enforcement
 
